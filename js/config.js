@@ -13,7 +13,7 @@ window.JB = {
     appId: "1:712119682163:web:9286ec03e3ab1df2aad606",
     measurementId: "G-EB2ZNH7323"
   },
-  API_URL: "https://script.google.com/macros/s/AKfycby10ojZriYHb450WGCiqMmmCnrWYlV_NhGtw6wZMAkxb6Uwas6MlPpdAik461lkIGZg/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxHNMFaFRKQAcnfWzOp_DqBywcKClqtcUV0htfhgqj_ocRdeYFV5P4XjmXqBHs-L_hU/exec",
 
   // ---------- Identitas ----------
   NAME: "Squad Tournament",
