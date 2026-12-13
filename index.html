@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squad Tournament by JB Tokies · 4v4 Squad Fight Blood Strike</title>
+<meta name="description" content="Turnamen nasional 4v4 squad fight Blood Strike by JB Tokies. Total hadiah Rp 25.000.000. Terbuka untuk tim dari negara lain. Daftar online, bracket live.">
+<meta name="theme-color" content="#15110f">
+<meta property="og:title" content="Squad Tournament by JB Tokies"><meta property="og:description" content="4v4 squad fight Blood Strike. Total hadiah Rp 25.000.000. Daftar sekarang."><meta property="og:image" content="img/og.svg"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="home">
+
+<!-- ================= HERO ================= -->
+<section class="hero"><div class="wrap">
+ <div>
+  <small class="k"><svg class="i"><use href="#i-crosshair"/></svg> Squad fight online · Turnamen nasional · Terbuka untuk negara lain</small>
+  <h1 class="vs" data-t="4VS4">4<i>vs</i>4</h1>
+  <p class="sub" id="tag"></p>
+  <p class="cd-l" id="cdl">Pendaftaran ditutup dalam</p>
+  <div class="cd" id="cd" aria-live="off"></div>
+  <div class="cta"><a class="btn" href="#daftar"><svg class="i"><use href="#i-swords"/></svg> Daftarkan tim</a><a class="btn ghost" href="#bracket"><svg class="i"><use href="#i-bracket"/></svg> Lihat bracket</a><a class="btn ghost" href="rulebook.html"><svg class="i"><use href="#i-list"/></svg> Rulebook</a></div>
+ </div>
+ <div class="hero-art" aria-hidden="true">
+  <svg viewBox="0 0 400 400" fill="none" stroke-linecap="round">
+   <circle class="pulse" cx="200" cy="200" r="170" stroke="#f1ebe0" stroke-opacity=".25"/>
+   <circle class="spin" cx="200" cy="200" r="150" stroke="#c9a24b" stroke-width="2" stroke-dasharray="4 16"/>
+   <circle class="spin2" cx="200" cy="200" r="118" stroke="#f1ebe0" stroke-width="3" stroke-dasharray="60 30 10 30"/>
+   <circle cx="200" cy="200" r="70" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+   <circle cx="200" cy="200" r="6" fill="#fff"/>
+   <path d="M200 10v90M200 300v90M10 200h90M300 200h90" stroke="#fff" stroke-width="3"/>
+   <path d="M120 120l-18-18M280 120l18-18M120 280l-18 18M280 280l18 18" stroke="#c9a24b" stroke-width="3"/>
+   <path d="M150 232l50-90 50 90h-28l-22-40-22 40z" fill="#fff" fill-opacity=".92" stroke="none"/>
+  </svg>
+ </div>
+ <dl class="facts">
+  <div><dt><svg class="i"><use href="#i-trophy"/></svg>Total hadiah</dt><dd data-c="PRIZE"></dd></div>
+  <div><dt><svg class="i"><use href="#i-clock"/></svg>Pendaftaran ditutup</dt><dd data-c="REG_CLOSE"></dd></div>
+  <div><dt><svg class="i"><use href="#i-play"/></svg>Pertandingan mulai</dt><dd data-c="START"></dd></div>
+  <div><dt><svg class="i"><use href="#i-users"/></svg>Tim terverifikasi</dt><dd id="count">–</dd></div>
+ </dl>
+</div></section>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+<div class="wrap partners" id="spons" hidden><span>Didukung oleh</span></div>
+
+<!-- ================= INFO ================= -->
+<section id="info"><div class="wrap">
+ <div class="eyebrow">Tentang turnamen</div>
+ <h2>Info turnamen</h2>
+ <p class="lead rv">Squad Tournament by JB Tokies adalah kompetisi squad fight 4v4 Blood Strike untuk komunitas. Seluruh proses dari pendaftaran, verifikasi, bracket, sampai hasil pertandingan dilakukan online dan transparan. Tidak ada battle royale, hanya adu strategi dan aim antar tim.</p>
+ <ul class="cards rv" style="margin-top:28px">
+  <li><span class="ico"><svg class="i"><use href="#i-swords"/></svg></span><b>4 vs 4</b><span>Squad fight murni. Tidak ada battle royale, setiap ronde ditentukan skor akhir match.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><b>Nasional, terbuka</b><span>Tim dari negara lain boleh ikut selama bisa bermain di server yang ditentukan.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><b>Terverifikasi</b><span>Setiap roster dan ID game dicek panitia sebelum tampil di daftar tim.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-mail"/></svg></span><b>Email otomatis</b><span>Konfirmasi pendaftaran dan setiap perubahan status dikirim ke email kapten.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-bracket"/></svg></span><b>Bracket live</b><span>Skor dan pemenang naik otomatis ke ronde berikutnya tanpa perlu refresh.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-users"/></svg></span><b>Dashboard tim</b><span>Kelola roster, foto, logo, dan hingga 3 manager dari satu halaman.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-lock"/></svg></span><b>Data terlindungi</b><span>Nomor WhatsApp dan email hanya terlihat panitia, bukan publik.</span></li>
+  <li><span class="ico"><svg class="i"><use href="#i-scale"/></svg></span><b>Fair play</b><span>Aturan jelas, keputusan panitia final, pelanggaran ditindak tegas.</span></li>
+ </ul>
+ <div class="two" style="margin-top:36px">
+  <div class="panel rv"><h3>Siapa yang boleh ikut</h3><ul class="check">
+   <li><svg class="i"><use href="#i-check-c"/></svg>Tim beranggotakan 4 pemain inti dan maksimal 2 cadangan.</li>
+   <li><svg class="i"><use href="#i-check-c"/></svg>Pemain dari semua negara, selama dapat bermain di server yang ditentukan.</li>
+   <li><svg class="i"><use href="#i-check-c"/></svg>Setiap pemain memiliki akun game asli dengan ID yang sah.</li>
+   <li><svg class="i"><use href="#i-check-c"/></svg>Kapten memiliki akun Google aktif dan WhatsApp yang bisa dihubungi.</li></ul></div>
+  <div class="panel rv"><h3>Yang perlu disiapkan</h3><ul class="check">
+   <li><svg class="i"><use href="#i-id"/></svg>Nama tim, tag 2 sampai 5 karakter, dan asal negara.</li>
+   <li><svg class="i"><use href="#i-id"/></svg>Nama dan ID game semua pemain (angka, 4 sampai 20 digit).</li>
+   <li><svg class="i"><use href="#i-image"/></svg>Logo tim dan foto pemain (PNG, JPG, atau WebP, maks 10 MB).</li>
+   <li><svg class="i"><use href="#i-wifi"/></svg>Koneksi internet stabil dan perangkat yang layak untuk pertandingan.</li></ul></div>
+ </div>
+</div></section>
+
+<!-- ================= FORMAT ================= -->
+<section id="format"><div class="wrap">
+ <div class="eyebrow">Sistem pertandingan</div>
+ <h2>Format dan cara main</h2>
+ <p class="lead rv" id="fmt"></p>
+ <div class="tb rv" style="margin:26px 0"><table><thead><tr><th>Babak</th><th>Format</th><th>Tanggal</th></tr></thead><tbody id="rounds"></tbody></table></div>
+ <ol class="steps rv">
+  <li><b>Daftar</b><p>Masuk dengan Google, isi data tim, 4 pemain inti, dan sampai 2 cadangan. Unggah logo serta foto roster.</p></li>
+  <li><b>Verifikasi</b><p>Panitia mengecek data. Tim berstatus Confirmed otomatis tampil di daftar tim publik.</p></li>
+  <li><b>Bracket</b><p>Bracket diacak sistem dari seluruh tim Confirmed. Tim tanpa lawan di babak awal mendapat BYE.</p></li>
+  <li><b>Bertanding</b><p>Kapten hadir di ruang koordinasi, bermain sesuai jadwal, hasil muncul langsung di bracket.</p></li>
+ </ol>
+</div></section>
+
+<!-- ================= HADIAH ================= -->
+<section id="hadiah"><div class="wrap">
+ <div class="eyebrow">Penghargaan</div>
+ <h2>Hadiah</h2>
+ <p class="lead rv">Total hadiah <b data-c="PRIZE"></b>. Hadiah dicairkan setelah final selesai dan hasil diverifikasi panitia. Pembayaran diberikan kepada kapten tim terdaftar untuk dibagi sesuai kesepakatan tim.</p>
+ <ul class="cards pz rv" id="prizes" style="margin-top:26px"></ul>
+</div></section>
+
+<!-- ================= JADWAL ================= -->
+<section id="jadwal"><div class="wrap">
+ <div class="eyebrow">Linimasa</div>
+ <h2>Jadwal penting</h2>
+ <ul class="tl rv" id="tl"></ul>
+ <p style="margin-top:28px"><a class="btn ghost" href="jadwal.html"><svg class="i"><use href="#i-cal"/></svg> Jadwal match lengkap</a></p>
+</div></section>
+
+<!-- ================= ATURAN ================= -->
+<section id="aturan"><div class="wrap">
+ <div class="eyebrow">Ringkasan</div>
+ <h2>Aturan singkat</h2>
+ <ul class="rules rv">
+  <li>Satu tim terdiri dari 4 pemain inti dan maksimal 2 cadangan.</li><li>Satu akun Google hanya boleh mendaftarkan satu tim.</li>
+  <li>ID game harus asli dan tidak boleh dipakai di dua tim.</li><li>Kapten wajib hadir 15 menit sebelum pertandingan.</li>
+  <li>Keterlambatan lebih dari 10 menit dapat berujung walkover untuk lawan.</li><li>Cheat, penyalahgunaan bug, joki, dan akun ganda berujung diskualifikasi.</li>
+  <li>Pergantian pemain setelah Confirmed hanya lewat panitia sebelum babak pertama.</li><li>Keputusan panitia bersifat final.</li>
+ </ul>
+ <p><a class="btn ghost" href="rulebook.html"><svg class="i"><use href="#i-list"/></svg> Baca rulebook lengkap</a></p>
+</div></section>
+
+<!-- ================= DAFTAR ================= -->
+<section id="daftar"><div class="wrap">
+ <div class="eyebrow">Pendaftaran</div>
+ <h2>Daftar tim</h2>
+ <div class="panel rv" style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><span>Kuota terisi (tim terverifikasi)</span><b id="slotTxt">–</b></div><div class="bar"><i id="slotBar" style="width:0"></i></div></div>
+ <div id="closed" class="closed" hidden><svg class="i"><use href="#i-lock"/></svg><span>Pendaftaran sudah ditutup. Pantau bracket dan jadwal untuk mengikuti pertandingan.</span></div>
+ <div class="lg-box"><div id="lg"><p style="margin:0 0 10px">Masuk dengan Google untuk mendaftar dan mengelola tim.</p><div id="gbtn"></div></div>
+  <div id="me" hidden><img id="pic" alt="" referrerpolicy="no-referrer"><span id="who"></span><a class="btn sm" href="dashboard.html"><svg class="i"><use href="#i-users"/></svg> Dashboard tim</a><button type="button" class="btn ghost sm" id="out"><svg class="i"><use href="#i-logout"/></svg> Keluar</button></div></div>
+ <form id="f" novalidate>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <fieldset><legend>Tim</legend>
+   <label class="f">Nama tim<input name="team" required maxlength="30" autocomplete="off"></label>
+   <label class="f">Tag (2–5 huruf/angka)<input name="tag" required maxlength="5" pattern="[A-Za-z0-9]{2,5}" autocomplete="off"></label>
+   <label class="f">Negara<select name="nation" id="nation"></select></label>
+   <label class="f">Kota / provinsi<input name="city" required maxlength="40"></label>
+   <label class="up" id="logoUp" style="width:100px;height:100px"><svg class="i"><use href="#i-image"/></svg>Logo tim<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+  </fieldset>
+  <fieldset><legend>Kapten</legend>
+   <label class="f">Nama kapten<input name="captain" required maxlength="40"></label>
+   <label class="f">WhatsApp<input name="phone" type="tel" required placeholder="+62 812 3456 7890" pattern="\+?[0-9 \-]{8,18}"></label>
+   <label class="f">Email (dari akun Google)<input name="email" type="email" required></label>
+   <label class="f">Discord (opsional)<input name="discord" maxlength="40"></label>
+  </fieldset>
+  <fieldset id="roster"><legend>Roster</legend></fieldset>
+  <label><input type="checkbox" id="agree" required> Saya setuju dengan <a href="rulebook.html" target="_blank" rel="noopener">peraturan turnamen</a> dan data tim saya benar.</label>
+  <div><button class="btn" id="go" type="submit"><svg class="i"><use href="#i-check-c"/></svg> Kirim pendaftaran</button></div>
+  <p class="status" id="st" role="status"></p>
+ </form>
+</div></section>
+
+<!-- ================= TIM & BRACKET ================= -->
+<section id="tim"><div class="wrap">
+ <div class="eyebrow">Peserta</div><h2>Tim terverifikasi</h2>
+ <p><a class="btn ghost" href="teams.html"><svg class="i"><use href="#i-search"/></svg> Cari dan filter tim</a></p><div class="grid" id="teams"></div>
+</div></section>
+<section id="bracket"><div class="wrap">
+ <div class="eyebrow">Live</div><h2>Bracket</h2><div id="bk"></div><p style="margin-top:16px"><a class="btn ghost" href="bracket.html"><svg class="i"><use href="#i-bracket"/></svg> Bracket layar penuh</a></p>
+</div></section>
+
+<!-- ================= KOMUNITAS ================= -->
+<section id="komunitas"><div class="wrap">
+ <div class="eyebrow">Terhubung</div><h2>Komunitas dan siaran</h2>
+ <p class="lead rv">Pengumuman resmi, jadwal dadakan, dan bantuan teknis disampaikan lewat kanal berikut. Pastikan kapten dan manager tim sudah bergabung.</p>
+ <div class="cta rv" id="comm" style="margin-top:22px"></div>
+</div></section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq"><div class="wrap">
+ <div class="eyebrow">Bantuan</div><h2>FAQ</h2>
+ <div id="faqs" class="rv"></div>
+ <p style="margin-top:24px"><a id="em" hidden class="btn ghost"><svg class="i"><use href="#i-mail"/></svg> Email panitia</a> <a id="dc" hidden class="btn ghost"><svg class="i"><use href="#i-discord"/></svg> Discord</a> <a id="wa" hidden class="btn ghost"><svg class="i"><use href="#i-whatsapp"/></svg> WhatsApp</a> <a href="rulebook.html" class="btn ghost"><svg class="i"><use href="#i-list"/></svg> Rulebook</a></p>
+</div></section>
+</main>
+<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script><script src="js/bracket.js"></script>
+<script type="module" src="js/auth.js"></script><script type="module" src="js/app.js"></script>
+</body></html>

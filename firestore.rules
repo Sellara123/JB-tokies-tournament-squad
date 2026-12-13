@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null && request.auth.token.email != null; }
+    function mail() { return request.auth.token.email.lower(); }
+    function admin() { return signed() && exists(/databases/$(db)/documents/admins/$(mail())); }
+    function owns(d) { return d.owner == request.auth.uid; }
+    function mgr(d) { return mail() in d.managers; }
+    function mine(d) { return owns(d) || mgr(d); }
+    // Nama dan ID 6 slot pemain tidak berubah (dipakai saat tim sudah Confirmed)
+    function same(a, b) {
+      return a.size() == b.size() && a.size() == 6
+        && a[0].name == b[0].name && a[0].id == b[0].id && a[1].name == b[1].name && a[1].id == b[1].id
+        && a[2].name == b[2].name && a[2].id == b[2].id && a[3].name == b[3].name && a[3].id == b[3].id
+        && a[4].name == b[4].name && a[4].id == b[4].id && a[5].name == b[5].name && a[5].id == b[5].id;
+    }
+
+    match /admins/{e} { allow read: if signed() && mail() == e; }
+
+    // Penanda unik nama tim (t_...) dan ID game (g_...) agar tidak ganda
+    match /claims/{k} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['o'])
+        && (request.resource.data.o == request.auth.uid
+            || mail() in get(/databases/$(db)/documents/teams/$(request.resource.data.o)).data.managers);
+      allow delete: if signed() && (resource.data.o == request.auth.uid || admin()
+            || mail() in get(/databases/$(db)/documents/teams/$(resource.data.o)).data.managers);
+    }
+
+    // Data lengkap tim (termasuk kontak): hanya pemilik, manager, dan admin
+    match /teams/{id} {
+      allow get: if signed() && (resource == null || admin() || mine(resource.data));
+      allow list: if signed() && (admin() || mine(resource.data));
+      allow create: if signed() && id == request.auth.uid && request.resource.data.owner == request.auth.uid
+        && request.resource.data.ownerEmail == mail() && request.resource.data.status == 'Pending'
+        && request.resource.data.managers.size() == 0 && request.resource.data.players.size() == 6;
+      allow update: if admin() || (signed() && mine(resource.data)
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.ownerEmail == resource.data.ownerEmail
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'logo', 'managers', 'city', 'captain', 'phone', 'discord'])
+        && (owns(resource.data) || request.resource.data.managers == resource.data.managers)
+        && (resource.data.status != 'Confirmed' || same(request.resource.data.players, resource.data.players)));
+      allow delete: if admin();
+    }
+
+    // Data publik tim terverifikasi
+    match /public/{id} {
+      allow read: if true;
+      allow create, update: if admin() || (signed()
+        && get(/databases/$(db)/documents/teams/$(id)).data.status == 'Confirmed'
+        && mine(get(/databases/$(db)/documents/teams/$(id)).data));
+      allow delete: if admin();
+    }
+
+    match /matches/{id} { allow read: if true; allow write: if admin(); }
+  }
+}
