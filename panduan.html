@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan · WARZONE RIVALS Squad Tournament by JB Tokies #1</title><meta name="description" content="Panduan WARZONE RIVALS Squad Tournament by JB Tokies #1."><meta name="theme-color" content="#15110f">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<main class="wrap"><section class="page-h"><h2>Panduan peserta</h2><p class="lead">Centang kesiapan tim sebelum bertanding, lalu cek jawaban pertanyaan umum.</p></section><div class="panel" id="ck"></div><h2 style="margin-top:40px">Tanya jawab</h2><div class="ann" id="fq"></div><div style="height:70px"></div></main>
+<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script>
+<script>(() => { const { esc, $ } = UI, items = ["4 pemain inti sudah siap", "ID game semua pemain sudah benar", "Logo dan foto sudah diunggah", "Rulebook sudah dibaca", "Jadwal match sudah dicek", "Internet dan baterai aman", "Kapten hadir 15 menit sebelum main"], got = UI.ls.get("jb_ready", []);
+$("#ck").innerHTML = items.map((t, i) => `<label style="display:flex;gap:10px;padding:8px 0"><input type="checkbox" data-i="${i}" ${got.includes(i) ? "checked" : ""}> ${esc(t)}</label>`).join("") + '<p id="n"></p>';
+const count = () => { const l = [...document.querySelectorAll("[data-i]:checked")].map(x => +x.dataset.i); UI.ls.set("jb_ready", l); $("#n").textContent = l.length + " dari " + items.length + " siap"; };
+$("#ck").onchange = count; count();
+$("#fq").innerHTML = JB.FAQ.map(([q, a]) => `<article><details><summary><b>${esc(q)}</b></summary><p>${esc(a.replace("{FEE}", JB.FEE))}</p></details></article>`).join(""); })();</script>
+<script type="module" src="js/auth.js"></script>
+</body></html>
