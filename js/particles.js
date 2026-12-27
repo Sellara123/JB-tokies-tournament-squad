@@ -2,7 +2,8 @@
 // Berjalan di canvas #fx (dibuat common.js), berhenti saat tab tidak aktif.
 (() => {
   const c = document.getElementById("fx");
-  if (!c || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let calm = false; try { calm = JSON.parse(localStorage.getItem("jb_nomotion")); } catch { }
+  if (!c || calm || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
   let W = 0, H = 0, P = [], S = [], m = { x: -999, y: -999 }, run = true, last = 0;
   const COL = ["224,52,43", "224,52,43", "201,162,75", "241,235,224"];
