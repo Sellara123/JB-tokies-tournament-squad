@@ -2,14 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Squad Tournament by JB Tokies · 4v4 Squad Fight Blood Strike</title>
+<title>WARZONE RIVALS Squad Tournament by JB Tokies #1 · 4v4 Squad Fight Blood Strike</title>
 <meta name="description" content="Turnamen nasional 4v4 squad fight Blood Strike by JB Tokies. Total hadiah Rp 25.000.000. Terbuka untuk tim dari negara lain. Daftar online, bracket live.">
 <meta name="theme-color" content="#15110f">
-<meta property="og:title" content="Squad Tournament by JB Tokies"><meta property="og:description" content="4v4 squad fight Blood Strike. Total hadiah Rp 25.000.000. Daftar sekarang."><meta property="og:image" content="img/og.svg"><meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<meta property="og:title" content="WARZONE RIVALS Squad Tournament by JB Tokies #1"><meta property="og:description" content="4v4 squad fight Blood Strike. Total hadiah Rp 25.000.000. Daftar sekarang."><meta property="og:image" content="img/og.svg"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json"><link rel="canonical" href="https://jb-tokies-squad-tour.web.app/">
+<script type="application/ld+json" id="ld"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="CSS/style.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main id="home">
@@ -18,6 +19,7 @@
 <section class="hero"><div class="wrap">
  <div>
   <small class="k"><svg class="i"><use href="#i-crosshair"/></svg> Squad fight online · Turnamen nasional · Terbuka untuk negara lain</small>
+  <p style="font:400 clamp(2.4rem,10vw,4rem)/1 Bangers,Impact,sans-serif;text-shadow:3px 3px 0 #000;margin:8px 0;color:#f1ebe0">WARZONE RIVALS <span style="color:#c9a24b">#1</span></p>
   <h1 class="vs" data-t="4VS4">4<i>vs</i>4</h1>
   <p class="sub" id="tag"></p>
   <p class="cd-l" id="cdl">Pendaftaran ditutup dalam</p>
@@ -45,12 +47,13 @@
 </div></section>
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="wrap partners" id="spons" hidden><span>Didukung oleh</span></div>
+<section id="pengumuman" hidden style="padding:50px 0"><div class="wrap"><div class="eyebrow">Kabar terbaru</div><h2>Pengumuman</h2><div class="ann" id="ann"></div></div></section>
 
 <!-- ================= INFO ================= -->
 <section id="info"><div class="wrap">
  <div class="eyebrow">Tentang turnamen</div>
  <h2>Info turnamen</h2>
- <p class="lead rv">Squad Tournament by JB Tokies adalah kompetisi squad fight 4v4 Blood Strike untuk komunitas. Seluruh proses dari pendaftaran, verifikasi, bracket, sampai hasil pertandingan dilakukan online dan transparan. Tidak ada battle royale, hanya adu strategi dan aim antar tim.</p>
+ <p class="lead rv">WARZONE RIVALS Squad Tournament by JB Tokies #1 adalah kompetisi squad fight 4v4 Blood Strike untuk komunitas. Seluruh proses dari pendaftaran, verifikasi, bracket, sampai hasil pertandingan dilakukan online dan transparan. Tidak ada battle royale, hanya adu strategi dan aim antar tim.</p>
  <ul class="cards rv" style="margin-top:28px">
   <li><span class="ico"><svg class="i"><use href="#i-swords"/></svg></span><b>4 vs 4</b><span>Squad fight murni. Tidak ada battle royale, setiap ronde ditentukan skor akhir match.</span></li>
   <li><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><b>Nasional, terbuka</b><span>Tim dari negara lain boleh ikut selama bisa bermain di server yang ditentukan.</span></li>
@@ -102,7 +105,14 @@
  <div class="eyebrow">Linimasa</div>
  <h2>Jadwal penting</h2>
  <ul class="tl rv" id="tl"></ul>
- <p style="margin-top:28px"><a class="btn ghost" href="jadwal.html"><svg class="i"><use href="#i-cal"/></svg> Jadwal match lengkap</a></p>
+ <p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="jadwal.html"><svg class="i"><use href="#i-cal"/></svg> Jadwal match lengkap</a><button class="btn ghost" id="ical" type="button"><svg class="i"><use href="#i-download"/></svg> Tambah ke kalender (.ics)</button></p>
+</div></section>
+
+<!-- ================= STATISTIK ================= -->
+<section id="statistik"><div class="wrap">
+ <div class="eyebrow">Angka live</div><h2>Statistik turnamen</h2>
+ <div class="statgrid" id="sg"></div>
+ <div class="two"><div class="panel"><h3>Tim per negara</h3><div id="sn"></div></div><div class="panel"><h3>Tim terbanyak menang</h3><div id="sw"></div></div></div>
 </div></section>
 
 <!-- ================= ATURAN ================= -->
@@ -129,8 +139,8 @@
  <form id="f" novalidate>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <fieldset><legend>Tim</legend>
-   <label class="f">Nama tim<input name="team" required maxlength="30" autocomplete="off"></label>
-   <label class="f">Tag (2–5 huruf/angka)<input name="tag" required maxlength="5" pattern="[A-Za-z0-9]{2,5}" autocomplete="off"></label>
+   <label class="f">Nama tim<input name="team" required maxlength="30" autocomplete="off"><small class="hint" id="hTeam"></small></label>
+   <label class="f">Tag (2–5 huruf/angka)<input name="tag" required maxlength="5" pattern="[A-Za-z0-9]{2,5}" autocomplete="off" style="text-transform:uppercase"></label>
    <label class="f">Negara<select name="nation" id="nation"></select></label>
    <label class="f">Kota / provinsi<input name="city" required maxlength="40"></label>
    <label class="up" id="logoUp" style="width:100px;height:100px"><svg class="i"><use href="#i-image"/></svg>Logo tim<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
@@ -141,10 +151,10 @@
    <label class="f">Email (dari akun Google)<input name="email" type="email" required></label>
    <label class="f">Discord (opsional)<input name="discord" maxlength="40"></label>
   </fieldset>
-  <fieldset id="roster"><legend>Roster</legend></fieldset>
+  <fieldset id="roster"><legend>Roster</legend><p class="hint" id="hRoster" style="grid-column:1/-1;margin:0"></p></fieldset>
   <label><input type="checkbox" id="agree" required> Saya setuju dengan <a href="rulebook.html" target="_blank" rel="noopener">peraturan turnamen</a> dan data tim saya benar.</label>
   <div><button class="btn" id="go" type="submit"><svg class="i"><use href="#i-check-c"/></svg> Kirim pendaftaran</button></div>
-  <p class="status" id="st" role="status"></p>
+  <p class="status" id="st" role="status"></p><p class="hint" id="draftNote" style="margin:0"></p>
  </form>
 </div></section>
 
@@ -158,6 +168,7 @@
 </div></section>
 
 <!-- ================= KOMUNITAS ================= -->
+<section id="juara" hidden><div class="wrap"><div class="eyebrow">Hall of fame</div><h2>Para juara</h2><div class="podium" id="pod"></div></div></section>
 <section id="komunitas"><div class="wrap">
  <div class="eyebrow">Terhubung</div><h2>Komunitas dan siaran</h2>
  <p class="lead rv">Pengumuman resmi, jadwal dadakan, dan bantuan teknis disampaikan lewat kanal berikut. Pastikan kapten dan manager tim sudah bergabung.</p>
@@ -167,6 +178,7 @@
 <!-- ================= FAQ ================= -->
 <section id="faq"><div class="wrap">
  <div class="eyebrow">Bantuan</div><h2>FAQ</h2>
+ <div class="toolbar"><input id="fq" type="search" placeholder="Cari pertanyaan" aria-label="Cari FAQ"></div>
  <div id="faqs" class="rv"></div>
  <p style="margin-top:24px"><a id="em" hidden class="btn ghost"><svg class="i"><use href="#i-mail"/></svg> Email panitia</a> <a id="dc" hidden class="btn ghost"><svg class="i"><use href="#i-discord"/></svg> Discord</a> <a id="wa" hidden class="btn ghost"><svg class="i"><use href="#i-whatsapp"/></svg> WhatsApp</a> <a href="rulebook.html" class="btn ghost"><svg class="i"><use href="#i-list"/></svg> Rulebook</a></p>
 </div></section>
