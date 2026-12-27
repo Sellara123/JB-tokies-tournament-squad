@@ -19,7 +19,23 @@ async function load(U) {
   window.UI.reveal();
 }
 
+let CUR = null, dirty = false;
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+app.addEventListener("input", e => { if (e.target.closest("#ro")) dirty = true; });
+function card() {                                       // kartu tim PNG tanpa gambar eksternal
+  const t = CUR, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#15110f"; x.fillRect(0, 0, W, H); x.fillStyle = "#e0342b"; x.beginPath(); x.moveTo(W * .55, 0); x.lineTo(W, 0); x.lineTo(W, H); x.lineTo(W * .3, H); x.closePath(); x.globalAlpha = .9; x.fill(); x.globalAlpha = 1;
+  x.fillStyle = "#c9a24b"; x.font = "700 34px Arial"; x.fillText(C.NAME.toUpperCase() + " · " + C.ORG.toUpperCase(), 70, 100);
+  x.fillStyle = "#f1ebe0"; x.font = "800 150px 'Arial Narrow',Arial"; x.fillText(t.tag, 70, 270);
+  x.font = "800 70px 'Arial Narrow',Arial"; x.fillText(t.team.toUpperCase().slice(0, 22), 70, 360);
+  x.fillStyle = "#a39a8c"; x.font = "400 34px Arial"; x.fillText(`${t.nation} · ${t.city} · Kode ${t.id}`, 70, 415);
+  x.fillStyle = "#f1ebe0"; x.font = "700 40px Arial"; x.fillText("ROSTER", 70, 520);
+  for (let i = 1; i <= 6; i++) { const n = t["p" + i + "Name"]; if (!n) continue; x.fillStyle = i > 4 ? "#a39a8c" : "#f1ebe0"; x.font = "600 46px Arial"; x.fillText(`${i > 4 ? "CAD" : i}  ${n}`, 70, 520 + i * 90); x.fillStyle = "#c9a24b"; x.font = "400 30px Arial"; x.fillText(t["p" + i + "Id"], 640, 520 + i * 90); }
+  x.fillStyle = "#c9a24b"; x.font = "700 40px Arial"; x.fillText(`STATUS: ${t.status.toUpperCase()}`, 70, H - 90);
+  const a = document.createElement("a"); a.download = `kartu-${t.tag}.png`; a.href = c.toDataURL("image/png"); a.click(); toast("Kartu tim diunduh.", "ok");
+}
 function team(t, U, owner) {
+  CUR = t; dirty = false;
   if (!t) return `<div class="empty">${ic("users")}<span>Belum ada tim terhubung ke akun ini. <a href="index.html#daftar" style="color:var(--brass)">Daftarkan tim sekarang</a>. Jika Anda manager, pastikan kapten menambahkan email ${esc(U.email)}.</span></div>`;
   const lock = t.status === "Confirmed", bad = t.status === "Rejected";
   const pl = i => ({ n: t["p" + i + "Name"], id: t["p" + i + "Id"], ph: t["p" + i + "Photo"] });
@@ -31,7 +47,7 @@ function team(t, U, owner) {
   const step = (on, ic_, txt, cls = "") => `<div class="${on ? "on" : ""} ${cls}">${ic(ic_)}${txt}</div>`;
   return `<section style="padding:30px 0;border:0">
   <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${up("logo", t.logo, "Logo")}<div><h3 style="font-size:2.4rem">${esc(t.team)}</h3><span class="bd ${esc(t.status)}">${esc(t.status)}</span></div></div>
-  <p style="margin-top:14px;color:var(--mute)">Kode <b style="color:var(--bone)">${esc(t.id)}</b> <button class="btn ghost sm" data-copy="${esc(t.id)}">${ic("copy")} Salin</button> · Tag ${esc(t.tag)} · ${flag(t.nation)} ${esc(t.nation)} · ${esc(t.city)}</p>
+  <p style="margin-top:14px;color:var(--mute)">Kode <b style="color:var(--bone)">${esc(t.id)}</b> <button class="btn ghost sm" data-copy="${esc(t.id)}">${ic("copy")} Salin</button> <button class="btn ghost sm" data-card type="button">${ic("image")} Unduh kartu tim</button> <button class="btn ghost sm" data-share type="button">${ic("link")} Bagikan profil</button> · Tag ${esc(t.tag)} · ${flag(t.nation)} ${esc(t.nation)} · ${esc(t.city)}</p>
   ${t.note ? `<div class="panel" style="border-color:var(--brass)"><b>${ic("chat")} Catatan panitia:</b> ${esc(t.note)}</div>` : ""}
   <div class="stepper">${step(true, "mail", "Terdaftar")}${step(t.status !== "Pending", bad ? "x-c" : "eye", "Diperiksa panitia", bad ? "bad" : "")}${step(lock, "shield", "Confirmed")}${step(false, "bracket", "Masuk bracket")}</div>
   <div class="two"><div class="panel"><h3>Kelengkapan ${pct}%</h3><div class="bar" style="margin-bottom:14px"><i style="width:${pct}%"></i></div><ul class="todo">${todo.map(([ok, s]) => `<li class="${ok ? "ok" : ""}">${ic(ok ? "check-c" : "x-c")}${s}</li>`).join("")}</ul></div>
@@ -45,6 +61,8 @@ function team(t, U, owner) {
 }
 
 app.addEventListener("click", async e => {
+  if (e.target.closest("[data-card]")) return card();
+  if (e.target.closest("[data-share]") && CUR) return window.UI.share(CUR.team + " · " + C.NAME, location.origin + "/teams.html#tim=" + encodeURIComponent(CUR.team));
   const cp = e.target.closest("[data-copy]"); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast("Kode tim disalin.", "ok"); } catch { toast("Gagal menyalin.", "err"); } return; }
   const b = e.target.closest("button"); if (!b) return; let r, ok = "";
   b.disabled = true;
@@ -54,7 +72,7 @@ app.addEventListener("click", async e => {
   else if (b.dataset.dm) { if (!confirm("Hapus manager ini?")) { b.disabled = false; return; } r = await Auth.call({ action: "delMgr", email: b.dataset.dm }); ok = "Manager dihapus."; }
   else { b.disabled = false; return; }
   if (!r.ok) { b.disabled = false; return toast(r.error || "Gagal.", "err"); }
-  toast(ok, "ok"); load(Auth.user());
+  toast(ok, "ok"); dirty = false; load(Auth.user());
 });
 
 app.addEventListener("change", async e => {
