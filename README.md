@@ -1,4 +1,4 @@
-# Squad Tournament by JB Tokies
+# WARZONE RIVALS Squad Tournament by JB Tokies #1
 
 Situs turnamen 4v4 squad fight (Blood Strike): pendaftaran online, verifikasi panitia, bracket live, jadwal, dashboard tim, dan panel admin.
 Firebase (Auth Google + Firestore, paket Spark gratis) menyimpan data utama. Apps Script menangani email, upload gambar ke Drive, dan salinan ke Google Sheets.
@@ -14,8 +14,10 @@ js/icons.js       sprite ikon SVG (tanpa emoji)
 js/particles.js   animasi partikel latar
 js/auth.js        Firebase Auth + Firestore + semua aksi (modul ES)
 js/app.js  teams.js  bracket.js  jadwal.js  dash.js  admin.js
+manifest.json  sw.js  robots.txt  sitemap.xml   (PWA dan SEO)
+FITUR.md          daftar lengkap fitur
 img/              logo.svg, favicon.svg, hero.svg, og.svg, pattern.svg
-apps-script/Code.gs
+apps-script/Code.gs  appsscript.json
 firestore.rules   firebase.json
 ```
 
@@ -23,15 +25,22 @@ firestore.rules   firebase.json
 1. console.firebase.google.com, buka project, **Build > Authentication > Sign-in method**, aktifkan **Google**.
 2. **Authentication > Settings > Authorized domains**: tambahkan domain situs Anda (misal `namasitus.netlify.app`). `localhost` sudah ada.
 3. **Build > Firestore Database**, buat database. Tab **Rules**, tempel isi `firestore.rules`, klik **Publish**.
-4. Buat koleksi `admins`. Dokumen dengan **ID = email admin huruf kecil** (misal `panitia@gmail.com`), isi field bebas (`ok: true`).
-5. Konfigurasi web app sudah terisi di `js/config.js`.
+4. Buat koleksi `admins`. Dokumen dengan **ID = email admin huruf kecil** (misal `oranghitam73@gmail.com`), field `ok` bernilai `true`.
+5. Koleksi `announcements`, `settings`, `admin_notes`, dan `audit` dibuat otomatis saat dipakai. Cukup pastikan rules terbaru sudah di-Publish.
+6. Konfigurasi web app sudah terisi di `js/config.js`.
 
-## 2. Apps Script
-1. Buat Google Sheet, **Extensions > Apps Script**, tempel `apps-script/Code.gs`.
-2. Ganti `ADMIN_EMAILS` dengan email panitia. `FB_KEY` dan `PROJECT` sudah terisi sesuai project Anda.
-3. **Deploy > New deployment > Web app**: Execute as **Me**, Who has access **Anyone**. Salin URL ke `API_URL` di `js/config.js` (sudah terisi, ganti jika Anda deploy ulang).
-4. Setiap mengubah `Code.gs`, buat **New version** pada deployment agar perubahan berlaku.
-5. Tes: buka URL Web App di browser. Harus muncul `{"ok":true,...,"keyFilled":true}`.
+## 2. Apps Script dan Google Sheets
+1. Buat Google Sheet kosong. Buka **Extensions > Apps Script** (script harus dibuat dari dalam Sheet itu).
+2. Tempel seluruh isi `apps-script/Code.gs`. Periksa `ADMIN_EMAILS` dan `WEBSITE_URL` di bagian atas.
+3. **Project Settings** (ikon roda gigi), centang **Show "appsscript.json" manifest file**, buka file itu di editor, ganti isinya dengan `apps-script/appsscript.json`. Ini memberi izin Firestore untuk auto-sync dan edit dua arah.
+4. Pilih fungsi `menuRebuild` di dropdown atas, klik **Run**, lalu setujui semua izin. Sheet otomatis dibangun menjadi 12 sheet berformat.
+5. **Deploy > New deployment > Web app**: Execute as **Me**, Who has access **Anyone**. Salin URL ke `API_URL` di `js/config.js` jika berubah. Setiap mengubah `Code.gs`, buat **New version** pada deployment.
+6. Tes: buka URL Web App di browser, harus muncul `{"ok":true,...,"version":"3.0"}`.
+7. Muat ulang Sheet. Menu **JB Tokies** muncul. Pilih **Sinkron > Aktifkan auto-sync dan edit dua arah**, lalu **Sinkron penuh dari Firestore**.
+8. Akun pemilik script harus Owner atau Editor di project Firebase (akun yang membuat project sudah otomatis).
+
+### Cara kerja real-time
+Setiap pendaftaran, perubahan roster, status, skor, dan bracket di situs langsung dikirim ke Apps Script dan masuk Sheets. Trigger 10 menit menjadi jaring pengaman. Mengubah **Status** atau **Catatan untuk Tim** di sheet Teams juga mengubah Firestore dan situs. Kolom 21 sampai 24 di Teams (Dihubungi, Pembayaran, Prioritas, Catatan Internal), kolom ID Terverifikasi dan Catatan di Players, serta kolom Link Siaran dan Catatan Wasit di Matches milik panitia dan tidak pernah ditimpa.
 
 ## 3. Pasang situs
 Upload seluruh folder ke Firebase Hosting (`firebase deploy`), Netlify, atau GitHub Pages. Jangan buka lewat `file://`: modul ES dan login Google butuh `http://localhost` atau `https`.
