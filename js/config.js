@@ -13,10 +13,10 @@ window.JB = {
     appId: "1:712119682163:web:9286ec03e3ab1df2aad606",
     measurementId: "G-EB2ZNH7323"
   },
-  API_URL: "https://script.google.com/macros/s/AKfycbxHNMFaFRKQAcnfWzOp_DqBywcKClqtcUV0htfhgqj_ocRdeYFV5P4XjmXqBHs-L_hU/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycby10ojZriYHb450WGCiqMmmCnrWYlV_NhGtw6wZMAkxb6Uwas6MlPpdAik461lkIGZg/exec",
 
   // ---------- Identitas ----------
-  NAME: "Squad Tournament",
+  NAME: "WARZONE RIVALS Squad Tournament #1",
   ORG: "JB Tokies",
   GAME: "Blood Strike",
   MODE: "Squad Fight 4v4",
@@ -26,33 +26,20 @@ window.JB = {
   // ---------- Angka utama ----------
   SLOTS: 32,                                   // kuota tim (samakan dengan Code.gs)
   PRIZE: "Rp 25.000.000",
-  REG_OPEN: "1 Desember 2026",
-  REG_CLOSE: "20 Desember 2026",
-  START: "27 Desember 2026",
-  FINAL: "3 Januari 2027",
-  REG_CLOSE_ISO: "2026-12-20T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
-  START_ISO: "2026-12-27T09:00:00+07:00",
+  REG_OPEN: "27 Desember 2026",
+  REG_CLOSE: "3 Januari 2027",
+  START: "9 Januari 2027",
+  FINAL: "17 Januari 2027",
+  REG_CLOSE_ISO: "2027-01-03T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
+  START_ISO: "2027-01-09T09:00:00+07:00",
   TIMEZONE: "WIB (UTC+7)",
   FORMAT: "Single elimination · Bo3 · Final Bo5",
   FEE: "Gratis",                               // ubah jika ada biaya, misal "Rp 50.000 per tim"
 
   PRIZES: [["Juara 1", "Rp 12.500.000"], ["Juara 2", "Rp 7.500.000"], ["Juara 3", "Rp 3.500.000"], ["MVP", "Rp 1.500.000"]],
 
-  TIMELINE: [
-    ["1 Des", "Pendaftaran dibuka", "Form online aktif. Kuota 32 tim, siapa cepat dia dapat."],
-    ["20 Des", "Pendaftaran ditutup", "Pukul 23.59 WIB. Setelah ini data tidak bisa didaftarkan lagi."],
-    ["22 Des", "Verifikasi dan bracket dirilis", "Panitia selesai mengecek roster, bracket diacak dan dipublikasikan."],
-    ["27 Des", "Babak 32 besar", "Pertandingan pertama dimulai, jadwal per match ada di halaman Jadwal."],
-    ["3 Jan", "Final", "Grand final Bo5 dan pengumuman MVP."]
-  ],
-
-  ROUNDS: [
-    ["Babak 32 besar", "Bo3", "27 Des"],
-    ["Babak 16 besar", "Bo3", "28 Des"],
-    ["Perempat final", "Bo3", "30 Des"],
-    ["Semifinal", "Bo3", "2 Jan"],
-    ["Final", "Bo5", "3 Jan"]
-  ],
+  TIMELINE: [["27 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["3 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["5 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["9 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["17 Jan", "Final", "Grand final Bo5 dan MVP."]],
+  ROUNDS: [["Babak 32 besar", "Bo3", "9 Jan"], ["Babak 16 besar", "Bo3", "10 Jan"], ["Perempat final", "Bo3", "13 Jan"], ["Semifinal", "Bo3", "16 Jan"], ["Final", "Bo5", "17 Jan"]],
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
   EMAIL: "",
