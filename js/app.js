@@ -15,12 +15,13 @@ $("#tick").innerHTML = Array.from({ length: 2 }, () => ["4v4 Squad Fight", C.GAM
 $("#nation").innerHTML = Object.keys(C.NATIONS).map(n => `<option>${esc(n)}</option>`).join("");
 [["em", C.EMAIL && "mailto:" + C.EMAIL], ["dc", C.DISCORD_URL], ["wa", C.WA_URL]].forEach(([i, u]) => { if (u) { const a = $("#" + i); a.href = u; a.hidden = false; a.target = "_blank"; a.rel = "noopener"; } });
 if (C.RULEBOOK_URL) $("#rb") && ($("#rb").href = C.RULEBOOK_URL);
-const comm = [[C.DISCORD_URL, "discord", "Gabung Discord"], [C.WA_URL, "whatsapp", "Grup WhatsApp"], [C.STREAM_URL, "live", "Tonton siaran langsung"], [C.INSTAGRAM_URL, "instagram", "Instagram"], [C.YOUTUBE_URL, "youtube", "YouTube"], [C.TIKTOK_URL, "tiktok", "TikTok"]].filter(x => x[0]);
-$("#comm").innerHTML = comm.length ? comm.map(([u, i, t]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${ic(i)} ${t}</a>`).join("") : '<div class="empty">' + ic("info") + '<span>Tautan komunitas akan diumumkan panitia. Isi DISCORD_URL dan WA_URL di js/config.js.</span></div>';
+const renderComm = () => { const comm = [[C.DISCORD_URL, "discord", "Gabung Discord"], [C.WA_URL, "whatsapp", "Grup WhatsApp"], [C.STREAM_URL, "live", "Tonton siaran langsung"], [C.INSTAGRAM_URL, "instagram", "Instagram"], [C.YOUTUBE_URL, "youtube", "YouTube"], [C.TIKTOK_URL, "tiktok", "TikTok"]].filter(x => x[0]);
+$("#comm").innerHTML = comm.length ? comm.map(([u, i, t]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${ic(i)} ${t}</a>`).join("") : '<div class="empty">' + ic("info") + '<span>Tautan komunitas akan diumumkan panitia. Isi DISCORD_URL dan WA_URL di js/config.js.</span></div>'; };
+renderComm();
 if ((C.SPONSORS || []).length) { const s = $("#spons"); s.hidden = false; s.insertAdjacentHTML("beforeend", C.SPONSORS.map(([n, u]) => `<img src="${esc(u)}" alt="${esc(n)}" loading="lazy">`).join("")); }
 
 // ---------- Hitung mundur dan status pendaftaran ----------
-const regClosed = () => C.REG_CLOSE_ISO && Date.now() > new Date(C.REG_CLOSE_ISO).getTime();
+const regClosed = () => { const o = window.UI.state.set.regOpen; return o === false || (o !== true && !!C.REG_CLOSE_ISO && Date.now() > new Date(C.REG_CLOSE_ISO).getTime()); };
 if (regClosed()) {
   $("#cdl").textContent = Date.now() < new Date(C.START_ISO).getTime() ? "Pertandingan dimulai dalam" : "Turnamen sedang berlangsung";
   if (Date.now() < new Date(C.START_ISO).getTime()) countdown($("#cd"), C.START_ISO); else $("#cd").hidden = true;
@@ -84,3 +85,92 @@ Auth.watch("public", teams => {
 
 window.liveBracket($("#bk"));
 reveal();
+
+
+// =====================================================================
+//  Fitur lanjutan halaman utama
+// =====================================================================
+const st = window.UI.state, ls = window.UI.ls;
+const dial = { Indonesia: "+62", Malaysia: "+60", Singapura: "+65", Filipina: "+63", Thailand: "+66", Vietnam: "+84", Bangladesh: "+880", "Sri Lanka": "+94", India: "+91", Brunei: "+673" };
+const fdate = t => t && t.toDate ? t.toDate().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
+
+// Data terstruktur untuk mesin pencari
+$("#ld").textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "SportsEvent", name: C.NAME + " by " + C.ORG, description: C.DESC, startDate: C.START_ISO, endDate: "2027-01-03", eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled", location: { "@type": "VirtualLocation", url: location.origin }, organizer: { "@type": "Organization", name: C.ORG }, offers: { "@type": "Offer", price: "0", priceCurrency: "IDR", availability: "https://schema.org/InStock", url: location.origin + "/#daftar" } });
+
+// Tambah ke kalender
+$("#ical").onclick = () => {
+  const ev = [{ title: "Pendaftaran ditutup: " + C.NAME, start: C.REG_CLOSE_ISO, desc: "Batas akhir pendaftaran tim." }, { title: "Mulai: " + C.NAME, start: C.START_ISO, desc: C.FORMAT }];
+  st.matches.filter(m => m.time && m.teamA !== "BYE" && m.teamB !== "BYE").forEach(m => ev.push({ title: `${m.teamA || "?"} vs ${m.teamB || "?"}`, start: new Date(m.time.length === 16 ? m.time + ":00+07:00" : m.time).toISOString(), desc: C.NAME }));
+  window.UI.ics(ev, "squad-tournament.ics"); toast("Kalender diunduh. Buka file untuk menambahkannya.", "ok");
+};
+
+// FAQ: pencarian
+$("#fq").addEventListener("input", e => { const q = e.target.value.toLowerCase(); $$("#faqs details").forEach(d => d.hidden = !!q && !d.textContent.toLowerCase().includes(q)); });
+
+// Sorot menu sesuai bagian yang sedang dilihat
+if ("IntersectionObserver" in window) {
+  const links = $$('.nav .links a[href^="index.html#"]'), spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "index.html#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  ["info", "format", "hadiah", "jadwal", "daftar"].forEach(i => $("#" + i) && spy.observe($("#" + i)));
+}
+
+// Form: huruf kapital pada tag, kode negara otomatis, nomor WhatsApp rapi
+f.elements.tag.addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+const ph = f.elements.phone, nat = f.elements.nation;
+const prefix = () => { const d = dial[nat.value]; if (d && (!ph.value || Object.values(dial).includes(ph.value.trim()))) ph.value = d + " "; };
+nat.addEventListener("change", prefix); prefix();
+ph.addEventListener("blur", () => { const d = dial[nat.value]; let v = ph.value.trim().replace(/[^\d+ ]/g, ""); if (d && /^0\d/.test(v)) v = d + " " + v.slice(1); ph.value = v; });
+
+// Form: draf tersimpan otomatis di perangkat ini (tanpa gambar)
+const KEY = "jb_draft", skip = ["email", "website"];
+const saveDraft = () => { const o = {}; [...f.elements].forEach(el => { if (el.name && el.type !== "file" && !skip.includes(el.name) && el.value) o[el.name] = el.value; }); if (Object.keys(o).length) { ls.set(KEY, o); $("#draftNote").textContent = "Draf tersimpan otomatis di perangkat ini."; } };
+const d0 = ls.get(KEY, null); if (d0) { Object.entries(d0).forEach(([k, v]) => { const el = f.elements[k]; if (el && !el.value) el.value = v; }); $("#draftNote").textContent = "Draf sebelumnya dipulihkan dari perangkat ini."; }
+let dt; f.addEventListener("input", () => { clearTimeout(dt); dt = setTimeout(saveDraft, 500); });
+f.addEventListener("submit", () => setTimeout(() => { if ($("#st").classList.contains("ok")) { localStorage.removeItem(KEY); $("#draftNote").textContent = ""; } }, 3000));
+
+// Form: kelengkapan roster dan ID ganda secara langsung
+const rosterHint = () => {
+  const ids = [1, 2, 3, 4, 5, 6].map(i => f.elements[`p${i}Id`].value.trim()), core = [1, 2, 3, 4].filter(i => f.elements[`p${i}Name`].value.trim() && ids[i - 1]).length;
+  const dup = ids.filter((x, i) => x && ids.indexOf(x) !== i), h = $("#hRoster");
+  h.className = "hint " + (dup.length ? "err" : core === 4 ? "ok" : ""); h.textContent = dup.length ? `ID ganda: ${[...new Set(dup)].join(", ")}` : `Pemain inti lengkap ${core}/4. Cadangan opsional.`;
+  [1, 2, 3, 4, 5, 6].forEach(i => f.elements[`p${i}Id`].style.borderColor = dup.includes(ids[i - 1]) ? "var(--red)" : "");
+};
+roster.addEventListener("input", rosterHint); rosterHint();
+
+// Form: cek nama tim dan ID game yang sudah dipakai
+let ct; const chk = () => {
+  clearTimeout(ct); ct = setTimeout(async () => {
+    if (!Auth.tok() || f.inert) return; const team = f.elements.team.value.trim(), ids = [1, 2, 3, 4, 5, 6].map(i => f.elements[`p${i}Id`].value.trim()).filter(Boolean), h = $("#hTeam");
+    if (team.length < 2 && !ids.length) return; const r = await Auth.call({ action: "check", team, ids });
+    if (!r.ok) return; h.className = "hint " + (r.teamTaken ? "err" : team.length >= 2 ? "ok" : ""); h.textContent = team.length < 2 ? "" : r.teamTaken ? "Nama tim sudah dipakai." : "Nama tim tersedia.";
+    if (r.taken.length) { $("#hRoster").className = "hint err"; $("#hRoster").textContent = "ID sudah terdaftar di tim lain: " + r.taken.join(", "); }
+  }, 700);
+};
+f.elements.team.addEventListener("input", chk); roster.addEventListener("change", chk);
+
+// ---------- Reaksi pada data live (pengaturan, pengumuman, statistik, juara) ----------
+const applyReg = () => { const u = Auth.user(), c = regClosed(); f.inert = !u || c; $("#closed").hidden = !c; $("#lg").hidden = !!u || c; };
+const bars = (el, rows, max) => { el.innerHTML = rows.length ? rows.map(([n, v]) => `<div class="hbar"><span>${esc(n)}</span><i style="width:${Math.max(4, v / Math.max(1, max) * 100)}%"></i><b>${v}</b></div>`).join("") : '<p class="empty" style="padding:14px">Belum ada data.</p>'; };
+const lab = (m, n) => ({ 0: "Final", 1: "Semifinal" })[n - m.round];
+const live = () => {
+  applyReg(); renderComm();
+  // pengumuman
+  $("#pengumuman").hidden = !st.ann.length;
+  $("#ann").innerHTML = st.ann.slice(0, 6).map(a => `<article class="${a.pinned ? "pin" : ""}"><h3>${esc(a.title)}</h3><small>${a.pinned ? "Disematkan · " : ""}${fdate(a.created)}</small>${a.body ? `<p>${esc(a.body)}</p>` : ""}</article>`).join("");
+  // statistik
+  const T = st.teams, M = st.matches.filter(m => m.teamA !== "BYE" && m.teamB !== "BYE"), nats = {}, wins = {};
+  T.forEach(t => nats[t.nation] = (nats[t.nation] || 0) + 1); M.filter(m => m.status === "Selesai" && m.winner).forEach(m => wins[m.winner] = (wins[m.winner] || 0) + 1);
+  const players = T.reduce((a, t) => a + (t.players || []).length, 0), cards = [[T.length, "Tim terverifikasi"], [Math.max(0, C.SLOTS - T.length), "Sisa kuota"], [players, "Pemain terdaftar"], [Object.keys(nats).length, "Negara"], [M.filter(m => m.status === "Selesai").length, "Match selesai"], [M.filter(m => m.status === "Live").length, "Match LIVE"]];
+  $("#sg").innerHTML = cards.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  const nr = Object.entries(nats).sort((a, b) => b[1] - a[1]).slice(0, 8); bars($("#sn"), nr, nr[0] ? nr[0][1] : 1);
+  const wr = Object.entries(wins).sort((a, b) => b[1] - a[1]).slice(0, 6); bars($("#sw"), wr, wr[0] ? wr[0][1] : 1);
+  // juara
+  const n = Math.max(0, ...st.matches.map(m => +m.round)), fin = st.matches.find(m => +m.round === n && n > 0);
+  if (fin && fin.status === "Selesai" && fin.winner) {
+    const ru = fin.winner === fin.teamA ? fin.teamB : fin.teamA, semi = st.matches.filter(m => +m.round === n - 1 && m.status === "Selesai" && m.winner).map(m => m.winner === m.teamA ? m.teamB : m.teamA).filter(x => x && x !== "BYE");
+    const sec = $("#juara"); sec.hidden = false;
+    $("#pod").innerHTML = [["crown", "Juara 1", fin.winner], ["medal", "Juara 2", ru], ...(semi.length ? [["medal", "Juara 3", semi.join(" & ")]] : []), ...(st.set.mvp ? [["star", "MVP", st.set.mvp]] : [])].map(([i, l, t]) => `<div>${ic(i)}<small>${l}</small><b>${esc(t)}</b></div>`).join("");
+  }
+  reveal();
+};
+document.addEventListener("jb-data", live); live();
+Auth.init(() => applyReg());
