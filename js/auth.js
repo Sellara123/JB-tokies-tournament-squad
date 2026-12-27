@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, onSnapshot, arrayUnion, arrayRemove, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const J = window.JB, UI = window.UI;
 let au = null, db = null;
@@ -57,12 +57,15 @@ const rosterOf = (b, old) => {
 const nextRef = m => doc(db, "matches", `r${m.round + 1}m${Math.ceil(m.match / 2)}`);
 const slotOf = m => (m.match % 2 ? "teamA" : "teamB");
 
+// ---------- Jejak audit (khusus admin) ----------
+const audit = (action, target, detail) => { const u = U(); if (!u) return; setDoc(doc(collection(db, "audit")), { t: serverTimestamp(), by: u.email, action, target: String(target || ""), detail: String(detail || "") }).catch(() => { }); };
+
 // ---------- Aksi ----------
 const A = {
   async register(b) {
     const u = U(); if (!u) return err("Masuk dengan Google dulu.");
     if (b.website) return { ok: true, id: "OK", token: u.uid };           // honeypot bot
-    if (J.REG_CLOSE_ISO && Date.now() > new Date(J.REG_CLOSE_ISO).getTime()) return err("Pendaftaran sudah ditutup.");
+    const o = window.UI.state.set.regOpen; if (o === false || (o !== true && J.REG_CLOSE_ISO && Date.now() > new Date(J.REG_CLOSE_ISO).getTime())) return err("Pendaftaran sudah ditutup.");
     if (await mine(u)) return err("Akun Google ini sudah terhubung ke sebuah tim. Buka Dashboard untuk mengelolanya.");
     const team = String(b.team || "").trim(), tag = String(b.tag || "").trim().toUpperCase();
     if (team.length < 2) return err("Nama tim minimal 2 karakter.");
@@ -116,11 +119,11 @@ const A = {
     if (e === u.email) return err("Kapten otomatis punya akses penuh.");
     if ((m[1].managers || []).includes(e)) return err("Email ini sudah menjadi manager.");
     if ((m[1].managers || []).length >= 3) return err("Maksimal 3 manager.");
-    await updateDoc(doc(db, "teams", m[0]), { managers: arrayUnion(e) }); apps({ action: "mail", type: "manager", id: m[0], to: e }); return { ok: true };
+    await updateDoc(doc(db, "teams", m[0]), { managers: arrayUnion(e) }); apps({ action: "mail", type: "manager", id: m[0], to: e }); apps({ action: "mirror", id: m[0] }); return { ok: true };
   },
   async delMgr(b) {
     const u = U(), m = await mine(u); if (!m || m[1].owner !== u.uid) return err("Hanya kapten yang bisa mengatur manager.");
-    await updateDoc(doc(db, "teams", m[0]), { managers: arrayRemove(String(b.email).toLowerCase()) }); return { ok: true };
+    await updateDoc(doc(db, "teams", m[0]), { managers: arrayRemove(String(b.email).toLowerCase()) }); apps({ action: "mirror", id: m[0] }); return { ok: true };
   },
 
   // ----- Admin -----
@@ -134,7 +137,7 @@ const A = {
       const n = (await getDocs(query(collection(db, "teams"), where("status", "==", "Confirmed")))).size;
       if (n >= (J.SLOTS || 32)) return err(`Kuota ${J.SLOTS} tim sudah penuh.`);
     }
-    await updateDoc(ref, { status: b.status, note: b.note || "" }); const d = (await getDoc(ref)).data();
+    await updateDoc(ref, { status: b.status, note: b.note || "" }); const d = (await getDoc(ref)).data(); audit("status", d.team, b.status + (b.note ? " · " + b.note : ""));
     if (b.status === "Confirmed") await setDoc(doc(db, "public", b.row), pubOf(d)); else await deleteDoc(doc(db, "public", b.row));
     apps({ action: "mail", type: "status", id: b.row, status: b.status, note: b.note || "" }); apps({ action: "mirror", id: b.row }); return { ok: true };
   },
@@ -143,7 +146,7 @@ const A = {
     const d = snap.data(), bt = writeBatch(db);
     bt.delete(ref); bt.delete(doc(db, "public", b.row)); bt.delete(doc(db, "claims", "t_" + slug(d.team)));
     (d.players || []).filter(p => p.id).forEach(p => bt.delete(doc(db, "claims", "g_" + p.id)));
-    await bt.commit(); return { ok: true };
+    await bt.commit(); audit("hapus_tim", d.team, "kode " + b.row.slice(0, 6).toUpperCase()); apps({ action: "teamDelete", teamId: b.row, team: d.team }); return { ok: true };
   },
   async setMatch(b) {
     const ref = doc(db, "matches", b.row), snap = await getDoc(ref); if (!snap.exists()) return err("Match tidak ditemukan.");
@@ -158,7 +161,8 @@ const A = {
         if (nd.status !== "Menunggu" && nd[slot] !== w) return err("Match berikutnya sudah berjalan. Pemenang tidak bisa diubah.");
         if (w || nd[slot] === m.winner) bt.update(nr, { [slot]: w }); }
     }
-    bt.update(ref, { scoreA: a, scoreB: s, status: st, time: b.time || "", winner: w }); await bt.commit(); return { ok: true };
+    bt.update(ref, { scoreA: a, scoreB: s, status: st, time: b.time || "", winner: w }); await bt.commit();
+    audit("match", `${m.teamA} vs ${m.teamB}`, `${a}-${s} ${st}`); apps({ action: "matchSync", ids: [b.row, ...(m.final ? [] : [nextRef(m).id])] }); return { ok: true };
   },
   async bracket() {
     const t = (await getDocs(query(collection(db, "teams"), where("status", "==", "Confirmed")))).docs.map(d => d.data().team);
@@ -171,8 +175,76 @@ const A = {
     // BYE hanya melawan satu tim (tidak pernah BYE vs BYE) dan langsung lolos
     Object.values(M).filter(m => m.round === 1 && m.teamB === "BYE").forEach(m => { m.status = "Selesai"; m.winner = m.teamA; const x = M[`r2m${Math.ceil(m.match / 2)}`]; if (x) x[m.match % 2 ? "teamA" : "teamB"] = m.teamA; });
     const bt = writeBatch(db); (await getDocs(collection(db, "matches"))).docs.forEach(d => bt.delete(d.ref));
-    Object.entries(M).forEach(([k, v]) => bt.set(doc(db, "matches", k), v)); await bt.commit(); return { ok: true, teams: t.length, slots: n };
+    Object.entries(M).forEach(([k, v]) => bt.set(doc(db, "matches", k), v)); await bt.commit();
+    audit("bracket", `${t.length} tim`, `${n} slot`); apps({ action: "matchesSync" }); return { ok: true, teams: t.length, slots: n };
   },
+
+  // ----- Fitur lanjutan -----
+  async check(b) {                                    // cek ketersediaan nama tim dan ID game secara langsung
+    const out = { ok: true, teamTaken: false, taken: [] }, t = slug(b.team || "");
+    if (t) out.teamTaken = (await getDoc(doc(db, "claims", "t_" + t))).exists();
+    for (const g of (b.ids || []).filter(x => /^[0-9]{4,20}$/.test(x))) if ((await getDoc(doc(db, "claims", "g_" + g))).exists()) out.taken.push(g);
+    return out;
+  },
+  async adminEditTeam(b) {
+    const ref = doc(db, "teams", b.row), snap = await getDoc(ref); if (!snap.exists()) return err("Tim tidak ditemukan.");
+    const d = snap.data(), { ids, players } = rosterOf(b, d.players || []), old = (d.players || []).map(p => p.id).filter(Boolean), bt = writeBatch(db);
+    const ch = { players, city: String(b.city ?? d.city).trim().slice(0, 40), captain: String(b.captain ?? d.captain).trim().slice(0, 40), phone: String(b.phone ?? d.phone).trim(), discord: String(b.discord ?? d.discord).trim().slice(0, 40) };
+    bt.update(ref, ch);
+    ids.filter(g => !old.includes(g)).forEach(g => bt.set(doc(db, "claims", "g_" + g), { o: d.owner }));
+    old.filter(g => !ids.includes(g)).forEach(g => bt.delete(doc(db, "claims", "g_" + g)));
+    if (d.status === "Confirmed") bt.set(doc(db, "public", b.row), pubOf({ ...d, ...ch }));
+    try { await bt.commit(); } catch (e) { return err(fsMsg(e)); }
+    audit("edit_tim", d.team, "roster/kontak diubah admin"); apps({ action: "mirror", id: b.row }); return { ok: true };
+  },
+  async bulkStatus(b) {
+    let okN = 0; const bad = [];
+    for (const row of b.rows || []) { const r = await A.setStatus({ row, status: b.status, note: b.note || "" }); r.ok ? okN++ : bad.push(r.error); }
+    return bad.length ? err(`${okN} berhasil, ${bad.length} gagal: ${bad[0]}`) : { ok: true, n: okN };
+  },
+  async walkover(b) {                                  // kemenangan WO: skor mayoritas Bo untuk pemenang
+    const snap = await getDoc(doc(db, "matches", b.row)); if (!snap.exists()) return err("Match tidak ditemukan.");
+    const m = snap.data(), need = Math.ceil((m.bo || 3) / 2), A_ = b.side === "A";
+    const r = await A.setMatch({ row: b.row, scoreA: A_ ? need : 0, scoreB: A_ ? 0 : need, status: "Selesai", time: m.time || "" });
+    if (r.ok) audit("walkover", `${m.teamA} vs ${m.teamB}`, "pemenang " + (A_ ? m.teamA : m.teamB)); return r;
+  },
+  async resetMatch(b) { const r = await A.setMatch({ row: b.row, scoreA: 0, scoreB: 0, status: "Menunggu", time: b.time || "" }); if (r.ok) audit("reset_match", b.row, ""); return r; },
+  async swapTeams(b) {                                 // tukar dua tim di babak 1 sebelum pertandingan dimulai
+    const [r1, s1] = String(b.a).split("|"), [r2, s2] = String(b.b).split("|");
+    if (r1 === r2 && s1 === s2) return err("Pilih dua slot yang berbeda.");
+    const x = await getDoc(doc(db, "matches", r1)), y = await getDoc(doc(db, "matches", r2)); if (!x.exists() || !y.exists()) return err("Match tidak ditemukan.");
+    const X = x.data(), Y = y.data();
+    if (X.round !== 1 || Y.round !== 1) return err("Hanya babak 1 yang bisa ditukar.");
+    if (X.status !== "Menunggu" || Y.status !== "Menunggu") return err("Hanya match yang belum dimulai.");
+    const kx = s1 === "A" ? "teamA" : "teamB", ky = s2 === "A" ? "teamA" : "teamB";
+    if (X[kx] === "BYE" || Y[ky] === "BYE") return err("Slot BYE tidak bisa ditukar.");
+    const bt = writeBatch(db); if (r1 === r2) bt.update(doc(db, "matches", r1), { [kx]: X[ky], [ky]: X[kx] }); else { bt.update(doc(db, "matches", r1), { [kx]: Y[ky] }); bt.update(doc(db, "matches", r2), { [ky]: X[kx] }); }
+    await bt.commit(); audit("tukar_tim", `${X[kx]} <-> ${Y[ky]}`, ""); apps({ action: "matchSync", ids: [r1, r2] }); return { ok: true };
+  },
+  async announce(b) {
+    const title = String(b.title || "").trim(), body = String(b.body || "").trim(); if (!title) return err("Judul wajib diisi.");
+    const ref = b.id ? doc(db, "announcements", b.id) : doc(collection(db, "announcements"));
+    await setDoc(ref, { title: title.slice(0, 90), body: body.slice(0, 1200), level: b.level || "info", pinned: !!b.pinned, created: b.created || serverTimestamp() });
+    audit("pengumuman", title, b.pinned ? "disematkan" : ""); apps({ action: "log", what: "Pengumuman", target: title, detail: b.level || "info" }); return { ok: true };
+  },
+  async delAnnounce(b) { await deleteDoc(doc(db, "announcements", b.id)); audit("hapus_pengumuman", b.id, ""); return { ok: true }; },
+  async saveSettings(b) {
+    const d = {};
+    if (b.regOpen !== undefined) d.regOpen = b.regOpen === "open" ? true : b.regOpen === "closed" ? false : deleteField();
+    if (b.maintenance !== undefined) d.maintenance = !!b.maintenance;
+    if (b.slots !== undefined) d.slots = Math.min(128, Math.max(2, +b.slots || 32));
+    ["streamUrl", "liveNote", "mvp"].forEach(x => { if (b[x] !== undefined) d[x] = String(b[x]).trim().slice(0, 300); });
+    if (d.streamUrl && !/^https?:\/\//i.test(d.streamUrl)) return err("Link siaran harus diawali http:// atau https://");
+    await setDoc(doc(db, "settings", "main"), { ...d, updated: serverTimestamp() }, { merge: true });
+    audit("pengaturan", "settings/main", Object.keys(d).join(",")); apps({ action: "log", what: "Pengaturan situs", target: "settings/main", detail: Object.keys(d).join(", ") }); return { ok: true };
+  },
+  async saveNote(b) {
+    await setDoc(doc(db, "admin_notes", b.row), { note: String(b.note || "").slice(0, 1000), checks: b.checks || {}, updated: serverTimestamp() }, { merge: true }); return { ok: true };
+  },
+  async notes() { const s = await getDocs(collection(db, "admin_notes")); const o = {}; s.docs.forEach(d => o[d.id] = d.data()); return { ok: true, notes: o }; },
+  async auditList() { const s = await getDocs(collection(db, "audit")); return { ok: true, rows: s.docs.map(d => { const x = d.data(); return { id: d.id, t: x.t && x.t.toDate ? x.t.toDate().toISOString() : "", by: x.by, action: x.action, target: x.target, detail: x.detail }; }).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 300) }; },
+  async broadcast(b) { return apps({ action: "broadcast", group: b.group, subject: b.subject, body: b.body }); },
+  async sheetSync() { return apps({ action: "backup" }); },
   backup: () => apps({ action: "backup" })
 };
 
@@ -198,6 +270,7 @@ window.Auth = {
   },
   out: () => au ? signOut(au).then(() => (location.href = "index.html")) : null,
   watch: (c, cb, onErr) => db ? onSnapshot(collection(db, c), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => { console.error(e); onErr ? onErr(e) : toast(fsMsg(e), "err"); }) : (onErr && onErr(new Error("Firebase belum dikonfigurasi")), () => { }),
+  watchDoc: (path, cb, onErr) => db ? onSnapshot(doc(db, ...path.split("/")), s => cb(s.exists() ? s.data() : null), e => onErr && onErr(e)) : () => { },
   shrink: file => new Promise((ok, no) => {
     const i = new Image(), url = URL.createObjectURL(file);
     i.onload = () => { const k = Math.min(1, 800 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
@@ -210,3 +283,5 @@ window.Auth = {
     try { return await A[b.action](b); } catch (e) { console.error(e); return err(fsMsg(e)); }
   }
 };
+
+document.dispatchEvent(new Event("jb-ready"));
