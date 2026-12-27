@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Bangers&display=swap");
 /* ===== Token ===== */
 :root{--ink:#15110f;--ink2:#201a17;--ink3:#2a221e;--line:#3a302a;--bone:#f1ebe0;--mute:#a39a8c;--red:#e0342b;--red2:#f04a40;--brass:#c9a24b;--ok:#7be08f;--err:#ff7a70;--d:"Big Shoulders Display","Arial Narrow",sans-serif;--b:"Barlow",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -179,3 +180,34 @@ footer{border-top:1px solid var(--line);padding:46px 0 30px;color:var(--mute);fo
 @media(min-width:861px){.nav .links{display:flex;align-items:center;gap:2px}}
 @media print{.nav,#fx,.noise,footer,#top{display:none!important}body{background:#fff;color:#000}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none}*{animation:none!important;transition:none!important}}
+
+/* ===== Fitur lanjutan ===== */
+.skip{position:absolute;left:-999px;top:8px;background:var(--red);color:#fff;padding:8px 14px;z-index:100}.skip:focus{left:8px}
+#off{background:#6b5a1e;text-align:center;padding:6px;font-size:.9rem;position:relative;z-index:41}
+#strip{position:relative;z-index:39}.sb{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 16px;font-size:.92rem;background:var(--ink3);border-bottom:1px solid var(--line);text-decoration:none;color:var(--bone)}
+.sb.live{background:var(--red)}.sb.warn,.sb.penting{background:#6b5a1e}.sb.info{background:#1c2b3a}.sb.sukses{background:#1e6b3a}.sb button{background:none;border:0;color:inherit;cursor:pointer;margin-left:auto;display:grid}.sb .i{width:1.1em;height:1.1em}
+.calm *{animation:none!important}.calm .rv{opacity:1;transform:none}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}.statgrid div{background:var(--ink2);border:1px solid var(--line);padding:16px 18px}.statgrid b{display:block;font:800 2.4rem var(--d);color:var(--brass);line-height:1}.statgrid span{color:var(--mute);font-size:.85rem}
+.hbar{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}.hbar i{display:block;height:12px;background:linear-gradient(90deg,var(--red),var(--brass));transition:width .8s}.hbar b{text-align:right}
+.ann{display:grid;gap:12px}.ann article{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--brass);padding:16px 20px}.ann article.pin{border-left-color:var(--red)}.ann h3{font-size:1.4rem;margin-bottom:4px}.ann small{color:var(--mute)}.ann p{margin:.4em 0 0;color:var(--mute);white-space:pre-line}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.podium div{background:var(--ink2);border:1px solid var(--line);padding:22px;text-align:center}.podium div:first-child{border-color:var(--brass);background:linear-gradient(#c9a24b26,var(--ink2))}.podium .i{width:40px;height:40px;color:var(--brass)}.podium b{display:block;font:800 1.8rem var(--d);text-transform:uppercase}.podium small{color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.zoom{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.zoom input{max-width:240px}.bkz{transform-origin:0 0}.m.hl{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}.m.dim{opacity:.35}
+.fav{background:none;border:0;color:var(--mute);cursor:pointer;margin-left:auto;padding:4px;display:grid}.fav.on{color:var(--brass)}.fav.on .i{fill:var(--brass)}
+.chk{font-size:.8rem;margin-left:8px}.chk.ok{color:var(--ok)}.chk.no{color:var(--err)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px}.charts canvas{width:100%;height:190px;display:block}
+.flag{display:inline-block;background:#6b5a1e;font-size:.72rem;padding:1px 7px;margin-left:6px;font-weight:700}.flag.bad{background:var(--red)}
+.mk{background:#c9a24b33;color:var(--bone)}
+.kbd{font:600 .75rem monospace;border:1px solid var(--line);padding:1px 6px;color:var(--mute)}
+@media print{.tabs,.toolbar,.btn,#strip{display:none!important}}
+.hint{color:var(--mute);font-size:.8rem;min-height:1em}.hint.ok{color:var(--ok)}.hint.err{color:var(--err)}
+
+.rb{grid-template-columns:240px minmax(0,1fr)}.rb>*{min-width:0}.rb table{display:block;overflow-x:auto}@media(max-width:860px){.rb{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Tema GTA + komik + anime */
+:root{--brass:#ffd93d;--red:#ff2e7e;--line:#5a3b7a;--ink2:#221236}
+body{background:#140a24 radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px) 0 0/14px 14px}
+h1,h2,h3,legend,.brand span{font-family:Bangers,"Big Shoulders Display",sans-serif!important;letter-spacing:.04em}
+h2{text-shadow:3px 3px 0 #000,5px 5px 0 #ff2e7e}
+.btn{border:3px solid #000;box-shadow:4px 4px 0 #000;border-radius:4px}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.panel,.cards li,.ann article,fieldset,.tb{border:3px solid #000;box-shadow:6px 6px 0 #ff2e7e55}
+.hero{background:linear-gradient(90deg,#140a24e6,#140a2455),url(../img/comic-bg.svg) center bottom/cover}
