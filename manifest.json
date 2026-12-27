@@ -1,0 +1,21 @@
+{
+  "name": "WARZONE RIVALS Squad Tournament by JB Tokies #1",
+  "short_name": "JB Tokies",
+  "description": "Turnamen 4v4 squad fight Blood Strike. Bracket live, jadwal, dan dashboard tim.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15110f",
+  "theme_color": "#15110f",
+  "lang": "id",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Bracket", "url": "bracket.html" },
+    { "name": "Jadwal", "url": "jadwal.html" },
+    { "name": "Dashboard tim", "url": "dashboard.html" }
+  ]
+}
