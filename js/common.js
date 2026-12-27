@@ -36,10 +36,10 @@
   const reveal = (root = document) => $$(".rv:not(.on)", root).forEach(e => io ? io.observe(e) : e.classList.add("on"));
 
   // ---------- Navbar ----------
-  const L = [["index.html", "Beranda"], ["index.html#info", "Info"], ["teams.html", "Tim"], ["bracket.html", "Bracket"], ["jadwal.html", "Jadwal"], ["rulebook.html", "Rulebook"], ["dashboard.html", "Dashboard"]];
+  const L = [["index.html", "Beranda"], ["index.html#info", "Info"], ["teams.html", "Tim"], ["bracket.html", "Bracket"], ["jadwal.html", "Jadwal"], ["hasil.html", "Hasil"], ["panduan.html", "Panduan"], ["poster.html", "Poster"], ["rulebook.html", "Rulebook"], ["dashboard.html", "Dashboard"]];
   const nav = `<div id="prog"></div><div class="noise"></div><canvas id="fx" aria-hidden="true"></canvas>
 <header class="nav" id="nav"><div class="wrap">
- <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="34" height="34"><span>${esc(C.ORG)}<small>${esc(C.GAME.toUpperCase())}</small></span></a>
+ <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="34" height="34"><span>WARZONE RIVALS<small>JB TOKIES #1</small></span></a>
  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false">${ic("menu")}</button>
  <nav class="links" aria-label="Navigasi utama">${L.map(([h, t]) => `<a href="${h}" class="${h === page ? "on" : ""}">${t}</a>`).join("")}<span id="navUser"></span><a class="btn sm" href="index.html#daftar">${ic("swords")} Daftar</a></nav>
 </div></header>`;
@@ -50,9 +50,10 @@
  <div><h4>Turnamen</h4><a href="index.html#info">Informasi</a><a href="index.html#hadiah">Hadiah</a><a href="index.html#jadwal">Jadwal</a><a href="index.html#daftar">Daftar tim</a></div>
  <div><h4>Pantau</h4><a href="teams.html">Tim terverifikasi</a><a href="bracket.html">Bracket live</a><a href="jadwal.html">Jadwal match</a>${C.STREAM_URL ? `<a href="${esc(C.STREAM_URL)}" target="_blank" rel="noopener">Siaran langsung</a>` : ""}</div>
  <div><h4>Bantuan</h4><a href="rulebook.html">Rulebook</a><a href="index.html#faq">FAQ</a><a href="dashboard.html">Dashboard tim</a>${C.EMAIL ? `<a href="mailto:${esc(C.EMAIL)}">Hubungi panitia</a>` : ""}</div>
- </div><p style="margin:0">© 2026 ${esc(C.ORG)}. ${esc(C.NAME)} bukan afiliasi resmi dengan penerbit game.</p></div></footer>
+ </div><div class="soc" style="margin:0 0 16px"><button class="btn ghost sm" id="mot" type="button">${ic("bolt")} <span>Animasi: nyala</span></button><button class="btn ghost sm" id="inst" type="button" hidden>${ic("download")} Pasang aplikasi</button><button class="btn ghost sm" id="shr" type="button">${ic("link")} Bagikan situs</button></div><p style="margin:0">© 2026 ${esc(C.ORG)}. ${esc(C.NAME)} bukan afiliasi resmi dengan penerbit game.</p></div></footer>
 <button id="top" type="button" aria-label="Kembali ke atas">${ic("arrow-up")}</button>`;
-  document.body.insertAdjacentHTML("afterbegin", nav);
+  document.body.insertAdjacentHTML("afterbegin", '<a class="skip" href="#main">Lewati ke konten</a><div id="off" hidden>' + ic("wifi") + ' Anda sedang offline. Data live tidak diperbarui.</div>' + nav + '<div id="strip"></div>');
+  const mn = $("main"); if (mn && !mn.id) mn.id = "main"; else if (mn && mn.id !== "main") mn.setAttribute("data-main", "1");
   document.body.insertAdjacentHTML("beforeend", foot);
   $("#burger").onclick = () => { const o = $("#nav").classList.toggle("open"); $("#burger").setAttribute("aria-expanded", o); };
   $("#nav").addEventListener("click", e => { if (e.target.closest(".links a")) $("#nav").classList.remove("open"); });
@@ -72,4 +73,72 @@
     skeleton: (n = 4) => Array.from({ length: n }, () => '<div class="skel"></div>').join("") };
   document.addEventListener("DOMContentLoaded", () => reveal());
   if (document.readyState !== "loading") reveal();
+})();
+
+// =====================================================================
+//  Fitur lanjutan: favorit, kalender, bagikan, PWA, banner live/pengumuman, notifikasi
+// =====================================================================
+(() => {
+  const { $, $$, esc, ic, toast } = window.UI, C = window.JB;
+  const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+  const st = window.UI.state = { matches: [], ann: [], set: {}, teams: [] };
+  const emit = () => document.dispatchEvent(new CustomEvent("jb-data", { detail: st }));
+
+  // Favorit tim (disimpan di perangkat)
+  window.UI.fav = { list: () => ls.get("jb_fav", []), has: n => ls.get("jb_fav", []).includes(n), toggle(n) { const l = ls.get("jb_fav", []), i = l.indexOf(n); i < 0 ? l.push(n) : l.splice(i, 1); ls.set("jb_fav", l); return i < 0; } };
+  window.UI.ls = ls;
+
+  // Unduh jadwal ke kalender (.ics)
+  window.UI.ics = (events, name = "jadwal.ics") => {
+    const f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), q = s => String(s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+    const body = events.map((e, i) => `BEGIN:VEVENT\nUID:${i}-${Date.parse(e.start)}@jbtokies\nDTSTAMP:${f(new Date())}\nDTSTART:${f(new Date(e.start))}\nDTEND:${f(new Date(e.end || new Date(e.start).getTime() + 3600e3))}\nSUMMARY:${q(e.title)}\nDESCRIPTION:${q(e.desc || "")}\nBEGIN:VALARM\nTRIGGER:-PT30M\nACTION:DISPLAY\nDESCRIPTION:${q(e.title)}\nEND:VALARM\nEND:VEVENT`).join("\n");
+    const b = new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//JB Tokies//Turnamen//ID\n${body}\nEND:VCALENDAR`], { type: "text/calendar" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  // Bagikan (Web Share, cadangan: salin tautan)
+  window.UI.share = async (title, url = location.href) => {
+    try { if (navigator.share) return await navigator.share({ title, url }); await navigator.clipboard.writeText(url); toast("Tautan disalin.", "ok"); } catch { }
+  };
+  $("#shr").onclick = () => window.UI.share(C.NAME + " by " + C.ORG, location.origin + location.pathname.replace(/[^/]*$/, ""));
+
+  // Matikan animasi (aksesibilitas dan hemat baterai)
+  const mot = () => { const off = ls.get("jb_nomotion", false); $("#mot span").textContent = "Animasi: " + (off ? "mati" : "nyala"); const f = $("#fx"); if (f) f.style.display = off ? "none" : ""; document.documentElement.classList.toggle("calm", off); };
+  $("#mot").onclick = () => { ls.set("jb_nomotion", !ls.get("jb_nomotion", false)); mot(); location.reload(); }; mot();
+
+  // Pasang sebagai aplikasi (PWA)
+  let dp; addEventListener("beforeinstallprompt", e => { e.preventDefault(); dp = e; $("#inst").hidden = false; });
+  $("#inst").onclick = async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $("#inst").hidden = true; };
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
+
+  // Status offline
+  const off = () => $("#off").hidden = navigator.onLine; addEventListener("online", off); addEventListener("offline", off); off();
+
+  // Banner: maintenance, LIVE, pengumuman tersemat
+  const strip = () => {
+    const el = $("#strip"); if (!el) return; let h = "";
+    if (st.set.maintenance) h += `<div class="sb warn">${ic("alert")}<span>Situs dalam pemeliharaan. Beberapa fitur mungkin terganggu.</span></div>`;
+    const live = st.matches.filter(m => m.status === "Live");
+    if (live.length) h += `<a class="sb live" href="${esc(st.set.streamUrl || C.STREAM_URL || "bracket.html")}" ${st.set.streamUrl || C.STREAM_URL ? 'target="_blank" rel="noopener"' : ""}>${ic("live")}<span><b>LIVE</b> ${live.map(m => esc(m.teamA) + " vs " + esc(m.teamB)).join(" · ")}${st.set.liveNote ? " · " + esc(st.set.liveNote) : ""}</span></a>`;
+    const dis = ls.get("jb_dis", []), a = st.ann.filter(x => x.pinned && !dis.includes(x.id))[0];
+    if (a) h += `<div class="sb ${esc(a.level || "info")}">${ic("chat")}<span><b>${esc(a.title)}</b>${a.body ? " · " + esc(a.body.slice(0, 140)) : ""}</span><button type="button" data-dis="${esc(a.id)}" aria-label="Tutup">${ic("x")}</button></div>`;
+    el.innerHTML = h;
+  };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-dis]"); if (b) { const d = ls.get("jb_dis", []); d.push(b.dataset.dis); ls.set("jb_dis", d); strip(); } });
+
+  // Notifikasi browser saat tim favorit LIVE
+  const seen = new Set();
+  const notify = () => {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    st.matches.filter(m => m.status === "Live" && (window.UI.fav.has(m.teamA) || window.UI.fav.has(m.teamB))).forEach(m => { const k = m.round + "-" + m.match; if (seen.has(k)) return; seen.add(k); new Notification("LIVE: " + m.teamA + " vs " + m.teamB, { body: C.NAME + " · " + C.ORG, icon: "img/logo.svg" }); });
+  };
+  window.UI.askNotify = async () => { if (!("Notification" in window)) return toast("Browser tidak mendukung notifikasi.", "err"); const p = await Notification.requestPermission(); toast(p === "granted" ? "Notifikasi aktif untuk tim favorit." : "Notifikasi tidak diizinkan.", p === "granted" ? "ok" : "err"); };
+
+  document.addEventListener("jb-ready", () => {
+    if (window.Auth.stub) return;
+    Auth.watch("matches", d => { st.matches = d; strip(); notify(); emit(); }, () => { });
+    Auth.watch("announcements", d => { st.ann = d.map(x => ({ ...x, t: x.created && x.created.toMillis ? x.created.toMillis() : 0 })).sort((a, b) => (+b.pinned - +a.pinned) || b.t - a.t); strip(); emit(); }, () => { });
+    Auth.watchDoc("settings/main", d => { st.set = d || {}; if (d && d.slots) C.SLOTS = d.slots; if (d && d.streamUrl) C.STREAM_URL = d.streamUrl; strip(); emit(); }, () => { });
+    Auth.watch("public", d => { st.teams = d; emit(); }, () => { });
+  });
 })();
