@@ -171,3 +171,9 @@ document.addEventListener("keydown", e => {
   else if (/^[1-8]$/.test(e.key)) { tab = TABS[+e.key - 1][0]; render(); }
 });
 document.addEventListener("jb-data", () => { if (D && (tab === "ann" || tab === "set")) { const act = document.activeElement; if (!act || !/INPUT|TEXTAREA|SELECT/.test(act.tagName)) pane(); } });
+
+// Real-time: muat ulang saat data tim berubah (tidak mengganggu saat mengetik)
+let rtOn = false, rtT;
+const rtStart = () => { if (rtOn || !D) return; rtOn = true; let first = true;
+  Auth.watch("teams", () => { if (first) return void (first = false); clearTimeout(rtT); const go = () => { const el = document.activeElement; if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return void (rtT = setTimeout(go, 3000)); load(true); }; rtT = setTimeout(go, 600); }, () => { rtOn = false; }); };
+document.addEventListener("click", rtStart); setTimeout(rtStart, 2500);
