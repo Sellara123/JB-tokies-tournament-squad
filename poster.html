@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poster tim · WARZONE RIVALS Squad Tournament by JB Tokies #1</title><meta name="description" content="Panduan WARZONE RIVALS Squad Tournament by JB Tokies #1."><meta name="theme-color" content="#15110f">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<main class="wrap"><section class="page-h"><h2>Bikin poster tim</h2><p class="lead">Isi nama tim, pilih logo, lalu simpan gambarnya untuk dibagikan.</p></section>
+<div class="panel" style="display:grid;gap:10px;max-width:480px"><input id="tn" maxlength="24" placeholder="Nama tim" aria-label="Nama tim"><input id="lg2" type="file" accept="image/*" aria-label="Logo tim"><canvas id="cv" width="1080" height="1350" style="width:100%"></canvas><button class="btn" id="dl" type="button">Simpan poster</button></div><div style="height:70px"></div></main>
+<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script>
+<script>(() => { const { $ } = UI, cv = $("#cv"), x = cv.getContext("2d"), bg = new Image(); let logo;
+const text = (t, y, s, c) => { x.font = s + "px Bangers, Impact, sans-serif"; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = s / 6; x.strokeStyle = "#000"; x.strokeText(t, 540, y, 1000); x.fillStyle = c; x.fillText(t, 540, y, 1000); };
+const draw = () => { x.fillStyle = "#1b0b3a"; x.fillRect(0, 0, 1080, 1350); if (bg.complete && bg.naturalWidth) x.drawImage(bg, -540, 0, 2160, 1350);
+text("WARZONE RIVALS #1", 160, 130, "#ffd93d"); text("Squad Tournament by JB Tokies", 240, 60, "#fff");
+if (logo) { const k = Math.min(520 / logo.width, 520 / logo.height); x.drawImage(logo, 540 - logo.width * k / 2, 620 - logo.height * k / 2, logo.width * k, logo.height * k); }
+text($("#tn").value.toUpperCase() || "NAMA TIM", 1090, 150, "#ff2e7e"); text("SIAP BERTANDING!", 1220, 80, "#fff"); };
+$("#tn").oninput = draw; bg.onload = draw; bg.src = "img/comic-bg.svg"; document.fonts.load("80px Bangers").then(draw, draw);
+$("#lg2").onchange = e => { const f = e.target.files[0]; if (!f) return; const i = new Image(); i.onload = () => { logo = i; draw(); }; i.onerror = () => UI.toast("Gambar tidak bisa dibuka.", "err"); i.src = URL.createObjectURL(f); };
+$("#dl").onclick = () => { const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "poster-tim.png"; a.click(); }; draw(); })();</script>
+<script type="module" src="js/auth.js"></script></body></html>
