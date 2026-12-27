@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hasil · WARZONE RIVALS Squad Tournament by JB Tokies #1</title><meta name="description" content="Hasil WARZONE RIVALS Squad Tournament by JB Tokies #1."><meta name="theme-color" content="#15110f">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<main class="wrap"><section class="page-h"><h2>Hasil pertandingan</h2><p class="lead">Skor match yang sudah selesai, diperbarui otomatis.</p><input id="q" type="search" placeholder="Cari nama tim" aria-label="Cari nama tim"></section><div class="ann" id="list"></div><div style="height:70px"></div></main>
+<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script>
+<script>(() => { const { esc, $ } = UI;
+const draw = () => { const q = $("#q").value.toLowerCase(), l = UI.state.matches.filter(m => m.status === "Selesai" && (m.teamA + " " + m.teamB).toLowerCase().includes(q));
+$("#list").innerHTML = l.map(m => `<article><small>${esc(m.round)}, match ${esc(m.match)}</small><h3>${esc(m.teamA)} ${esc(m.scoreA ?? 0)} - ${esc(m.scoreB ?? 0)} ${esc(m.teamB)}</h3></article>`).join("") || "<article><p>Belum ada hasil untuk ditampilkan.</p></article>"; };
+$("#q").oninput = draw; document.addEventListener("jb-data", draw); draw(); })();</script>
+<script type="module" src="js/auth.js"></script>
+</body></html>
