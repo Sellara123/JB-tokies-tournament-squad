@@ -85,3 +85,9 @@ app.addEventListener("change", async e => {
   } catch (er) { toast(er.message || "Gagal mengunggah.", "err"); }
   load(Auth.user());
 });
+
+// Real-time: status tim berubah langsung tampil
+let rtId = "", rtOff;
+Auth.init(async u => { if (!u) { rtOff && rtOff(); rtId = ""; return; }
+  const m = await Auth.call({ action: "me" }); if (!m.ok || !m.team || rtId === m.team._row) return; rtId = m.team._row; let last;
+  rtOff && rtOff(); rtOff = Auth.watchDoc("teams/" + rtId, d => { if (!d) return; const k = d.status + "|" + (d.note || ""); if (last !== undefined && k !== last) { load(u); UI.toast("Status tim: " + d.status); } last = k; }); });
