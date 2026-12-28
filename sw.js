@@ -1,5 +1,5 @@
 // Service worker: halaman dan aset statis tersedia offline. Data Firestore/Apps Script tidak pernah di-cache.
-const V = "jb-v6", CORE = ["index.html", "teams.html", "bracket.html", "jadwal.html", "dashboard.html", "rulebook.html", "hasil.html", "panduan.html", "poster.html", "img/comic-bg.svg", "css/style.css", "js/config.js", "js/icons.js", "js/common.js", "js/particles.js", "img/logo.svg", "img/hero.svg", "img/pattern.svg"];
+const V = "jb-v7", CORE = ["index.html", "teams.html", "bracket.html", "jadwal.html", "dashboard.html", "rulebook.html", "hasil.html", "panduan.html", "info.html", "cek.html", "poster.html", "img/comic-bg.svg", "css/style.css", "js/config.js", "js/icons.js", "js/common.js", "js/particles.js", "img/logo.svg", "img/hero.svg", "img/pattern.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
