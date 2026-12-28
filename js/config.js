@@ -25,30 +25,30 @@ window.JB = {
 
   // ---------- Angka utama ----------
   SLOTS: 32,                                   // kuota tim (samakan dengan Code.gs)
-  PRIZE: "Rp 25.000.000",
-  REG_OPEN: "27 Desember 2026",
-  REG_CLOSE: "3 Januari 2027",
-  START: "9 Januari 2027",
-  FINAL: "17 Januari 2027",
-  REG_CLOSE_ISO: "2027-01-03T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
-  START_ISO: "2027-01-09T09:00:00+07:00",
+  PRIZE: "7.500 Gold",
+  REG_OPEN: "28 Desember 2026",
+  REG_CLOSE: "24 Januari 2027",
+  START: "26 Januari 2027",
+  FINAL: "31 Januari 2027",
+  REG_CLOSE_ISO: "2027-01-24T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
+  START_ISO: "2027-01-26T09:00:00+07:00",
   TIMEZONE: "WIB (UTC+7)",
-  FORMAT: "Single elimination · Bo3 · Final Bo5",
+  FORMAT: "Single elimination · Bo1 · Final Bo5",
   FEE: "Gratis",                               // ubah jika ada biaya, misal "Rp 50.000 per tim"
 
-  PRIZES: [["Juara 1", "Rp 12.500.000"], ["Juara 2", "Rp 7.500.000"], ["Juara 3", "Rp 3.500.000"], ["MVP", "Rp 1.500.000"]],
+  PRIZES: [["Juara 1", "3.000 Gold"], ["Juara 2", "2.500 Gold"], ["Juara 3", "1.500 Gold"]],
 
-  TIMELINE: [["27 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["3 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["5 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["9 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["17 Jan", "Final", "Grand final Bo5 dan MVP."]],
-  ROUNDS: [["Babak 32 besar", "Bo3", "9 Jan"], ["Babak 16 besar", "Bo3", "10 Jan"], ["Perempat final", "Bo3", "13 Jan"], ["Semifinal", "Bo3", "16 Jan"], ["Final", "Bo5", "17 Jan"]],
+  TIMELINE: [["28 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["24 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["25 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["26 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["31 Jan", "Final", "Grand final Bo5 dan MVP."]],
+  ROUNDS: [["Babak 32 besar", "Bo1", "26 Jan"], ["Babak 16 besar", "Bo2", "28 Jan"], ["Perempat final", "Bo3", "29 Jan"], ["Semifinal", "Bo3", "30 Jan"], ["Final", "Bo5", "31 Jan"]],
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
-  EMAIL: "",
+  EMAIL: "sabadaorganizer@gmail.com",
   DISCORD_URL: "", WA_URL: "", RULEBOOK_URL: "",
-  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "",
+  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "https://tiktok.com/@mamastokies",
   STREAM_URL: "",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
-  SPONSORS: [],
+  SPONSORS: [["bloodstrike","img/LOGO122.png"],[],[]],
 
   NATIONS: { Indonesia: "id", Malaysia: "my", Singapura: "sg", Filipina: "ph", Thailand: "th", Vietnam: "vn", Bangladesh: "bd", "Sri Lanka": "lk", India: "in", Brunei: "bn", Lainnya: "" },
 
