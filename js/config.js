@@ -4,14 +4,14 @@
 // =====================================================================
 window.JB = {
   FIREBASE: {
-    apiKey: "AIzaSyCT6J86rHpJGsOX4sb19pn0qWJT24v-Grw",
-    authDomain: "jb-tokies-squad-tour.firebaseapp.com",
-    databaseURL: "https://jb-tokies-squad-tour-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "jb-tokies-squad-tour",
-    storageBucket: "jb-tokies-squad-tour.firebasestorage.app",
-    messagingSenderId: "712119682163",
-    appId: "1:712119682163:web:9286ec03e3ab1df2aad606",
-    measurementId: "G-EB2ZNH7323"
+    apiKey: "AIzaSyBoRlPjo5A6UNYi3jU9uVkSVHx9i_w-R6k",
+‎authDomain: "jb-tokies-squad-tour-2027.firebaseapp.com",
+‎databaseURL: "https://jb-tokies-squad-tour-2027-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "jb-tokies-squad-tour-2027",
+     storageBucket: "jb-tokies-squad-tour-2027.firebasestorage.app",
+‎messagingSenderId: "998590564637",
+ appId: "1:998590564637:web:ca35023b4202fc72ec79f4",
+ measurementId: "G-6RPJ7V1QLC"
   },
   API_URL: "https://script.google.com/macros/s/AKfycbyWBm7yqQ-62TZXQq0rDD9VNmM87UPCTiPunKBkV8nuVPllwll80jvc30YornRQseXe/exec",
 
