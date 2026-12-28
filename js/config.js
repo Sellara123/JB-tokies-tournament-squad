@@ -27,11 +27,11 @@ window.JB = {
   SLOTS: 32,                                   // kuota tim (samakan dengan Code.gs)
   PRIZE: "7.500 Gold",
   REG_OPEN: "29 Desember 2026",
-  REG_CLOSE: "24 Januari 2027",
-  START: "26 Januari 2027",
+  REG_CLOSE: "23 Januari 2027",
+  START: "25 Januari 2027",
   FINAL: "31 Januari 2027",
   REG_CLOSE_ISO: "2027-01-24T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
-  START_ISO: "2027-01-26T09:00:00+07:00",
+  START_ISO: "2027-01-25T09:00:00+07:00",
   TIMEZONE: "WIB (UTC+7)",
   FORMAT: "Single elimination · Bo1 · Final Bo5",
   FEE: "Gratis",                               // ubah jika ada biaya, misal "Rp 50.000 per tim"
@@ -39,7 +39,7 @@ window.JB = {
   PRIZES: [["Juara 1", "3000 Gold"], ["Juara 2", "Rp 2.500 Gold"], ["Juara 3", "Rp 1.500 Gold"]],
 
   TIMELINE: [["29 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["24 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["25 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["26 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["31 Jan", "Final", "Grand final Bo5 dan MVP."]],
-  ROUNDS: [["Babak 32 besar", "Bo1", "26 Jan"], ["Babak 16 besar", "Bo2", "28 Jan"], ["Perempat final", "Bo3", "29 Jan"], ["Semifinal", "Bo3", "30 Jan"], ["Final", "Bo5", "31 Jan"]],
+  ROUNDS: [["Babak 32 besar", "Bo1", "25 Jan"], ["Babak 16 besar", "Bo2", "27 Jan"], ["Perempat final", "Bo3", "29 Jan"], ["Semifinal", "Bo3", "30 Jan"], ["Final", "Bo5", "31 Jan"]],
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
   EMAIL: "sabadaorganizer@gmail.com",
