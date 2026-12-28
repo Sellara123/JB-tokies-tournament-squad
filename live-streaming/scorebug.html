@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Overlay Skor · Warzone Rivals</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Oswald,Arial,sans-serif;color:#fff}
+#wrap{position:absolute;top:2vw;left:50%;width:74vw;transform:translate(-50%,-160%);transition:transform .6s cubic-bezier(.2,1.3,.4,1)}
+#wrap.on{transform:translate(-50%,0)}
+.meta{display:flex;justify-content:center;gap:1vw;font-size:1.4vw;margin-bottom:.4vw}.meta b{background:#000;padding:.1vw 1.2vw;border-bottom:.25vw solid #ffd23f}.meta #live{background:#e62429;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.45}}
+.bar{display:flex;align-items:stretch;border:.3vw solid #000;box-shadow:.5vw .5vw 0 #0009;background:#000;transform:skewX(-8deg)}
+.bar>*{display:flex;align-items:center}.team{flex:1;min-width:0;gap:1vw;padding:.6vw 1.4vw;background:linear-gradient(90deg,#ff2d95,#7a1fa8)}.team.b{flex-direction:row-reverse;background:linear-gradient(270deg,#ff8a00,#c2185b)}
+.logo{width:4.6vw;height:4.6vw;flex:none;object-fit:cover;background:#1b0b3a;border:.25vw solid #000;transform:skewX(8deg);display:flex;align-items:center;justify-content:center;font:2.6vw Bangers,Impact,sans-serif}
+.name{font:2.7vw Bangers,Impact,sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:.2vw .2vw 0 #000}
+.score{justify-content:center;width:6.5vw;font:4.6vw Bangers,Impact,sans-serif;background:#140a24;color:#ffd23f}.score.pop{animation:s .7s}
+@keyframes s{30%{transform:scale(1.5);background:#ffd23f;color:#000}}
+#win{position:absolute;left:0;right:0;bottom:8vw;text-align:center;font:7vw Bangers,Impact,sans-serif;color:#ffd23f;-webkit-text-stroke:.3vw #000;text-shadow:.6vw .6vw 0 #ff2d95;display:none}
+#err{position:absolute;bottom:8px;left:8px;background:#e62429;padding:6px 10px;font-size:14px;display:none}
+</style></head><body>
+<div id="wrap"><div class="meta"><b id="round"></b><b id="live">LIVE</b><b>WARZONE RIVALS #1</b></div>
+<div class="bar"><div class="team a"><span class="logo" id="la"></span><span class="name" id="na"></span></div><div class="score" id="sa">0</div><div class="score" id="sb">0</div><div class="team b"><span class="logo" id="lb"></span><span class="name" id="nb"></span></div></div></div>
+<div id="win"></div><div id="err" role="status"></div>
+<script src="js/config.js"></script>
+<script>
+(() => {
+const C = window.WR_CONFIG.firebase, ROOT = "https://firestore.googleapis.com/v1/projects/" + C.projectId + "/databases/(default)/documents", $ = id => document.getElementById(id);
+const val = v => "stringValue" in v ? v.stringValue : "integerValue" in v ? +v.integerValue : "doubleValue" in v ? v.doubleValue : null;
+const obj = d => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)])) });
+const call = async (path, body) => { const r = await fetch(ROOT + path + (path.includes("?") ? "&" : "?") + "key=" + C.apiKey, body ? { method: "POST", body: JSON.stringify(body) } : { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+const where = async (col, field, value) => (await call(":runQuery", { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } }, limit: 1 } })).filter(x => x.document).map(x => obj(x.document))[0];
+const logos = {};
+async function logo(el, name) {
+  if (logos[name] === undefined) logos[name] = ((await where("public", "team", name)) || {}).logo || "";
+  if (el.dataset.n === name) return; el.dataset.n = name; el.textContent = "";
+  if (logos[name]) { const i = new Image(); i.className = "logo"; i.alt = ""; i.src = logos[name]; i.onerror = () => i.replaceWith(name[0]); el.append(i); i.style.border = 0; i.style.transform = "none"; i.style.width = i.style.height = "100%"; } else el.textContent = name[0];
+}
+let cur = "", hide;
+async function show(m) {
+  $("na").textContent = m.teamA; $("nb").textContent = m.teamB; $("round").textContent = "MATCH " + m.id.toUpperCase();
+  for (const [id, v] of [["sa", m.scoreA || 0], ["sb", m.scoreB || 0]]) { const e = $(id); if (e.textContent !== String(v)) { e.textContent = v; e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); } }
+  await Promise.all([logo($("la"), m.teamA), logo($("lb"), m.teamB)]); $("wrap").classList.add("on");
+}
+async function tick() {
+  try {
+    const m = await where("matches", "status", "Live");
+    if (m) { clearTimeout(hide); cur = m.id; $("win").style.display = "none"; $("live").style.display = ""; await show(m); }
+    else if (cur) { const f = obj(await call("/matches/" + cur)); cur = ""; $("live").style.display = "none"; await show(f);
+      if (f.status === "Selesai" && f.winner) { $("win").textContent = f.winner + " MENANG!"; $("win").style.display = "block"; }
+      hide = setTimeout(() => { $("wrap").classList.remove("on"); $("win").style.display = "none"; }, 20000); }
+    $("err").style.display = "none";
+  } catch (e) { $("err").textContent = "Data turnamen tidak terbaca: " + e.message; $("err").style.display = "block"; }
+  setTimeout(tick, 8000);
+}
+tick();
+})();
+</script></body></html>
