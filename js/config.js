@@ -43,7 +43,7 @@ window.JB = {
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
   EMAIL: "sabadaorganizer@gmail.com",
-  DISCORD_URL: "", WA_URL: "", RULEBOOK_URL: "",
+  DISCORD_URL: "", WA_URL: "https://chat.whatsapp.com/KrfFj1oZWD25q0KWYAYT1x?s=cl&p=a&iam=2", RULEBOOK_URL: "",
   INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "https://tiktok.com/@mamastokies",
   STREAM_URL: "",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
