@@ -42,13 +42,13 @@ window.JB = {
   ROUNDS: [["Babak 32 besar", "Bo3", "9 Jan"], ["Babak 16 besar", "Bo3", "10 Jan"], ["Perempat final", "Bo3", "13 Jan"], ["Semifinal", "Bo3", "16 Jan"], ["Final", "Bo5", "17 Jan"]],
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
-  EMAIL: "",
+  EMAIL: "sabadaorganizer@gmail.com",
   DISCORD_URL: "", WA_URL: "", RULEBOOK_URL: "",
-  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "",
+  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "https://tiktok.com/@mamastokies",
   STREAM_URL: "https://www.youtube.com/live/Dr0UrHVWoKA?si=N7-GH8SgPJw3kEg1",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
-  SPONSORS: [["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"]],
+  SPONSORS: [["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"], ["BloodStrike Indonesia","https://tournament-jb-tokies.vercel.app/LOGO122.png"]],
 
   NATIONS: { Indonesia: "id", Malaysia: "my", Singapura: "sg", Filipina: "ph", Thailand: "th", Vietnam: "vn", Bangladesh: "bd", "Sri Lanka": "lk", India: "in", Brunei: "bn", Lainnya: "" },
 
