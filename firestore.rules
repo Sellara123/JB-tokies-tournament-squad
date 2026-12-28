@@ -21,9 +21,9 @@ service cloud.firestore {
     match /claims/{k} {
       allow read: if signed();
       allow create: if signed() && request.resource.data.keys().hasOnly(['o'])
-        && (admin() || request.resource.data.o == request.auth.uid
+        && (admin() || request.resource.data.o.split('_')[0] == request.auth.uid
             || mail() in get(/databases/$(db)/documents/teams/$(request.resource.data.o)).data.managers);
-      allow delete: if signed() && (resource.data.o == request.auth.uid || admin()
+      allow delete: if signed() && (resource.data.o.split('_')[0] == request.auth.uid || admin()
             || mail() in get(/databases/$(db)/documents/teams/$(resource.data.o)).data.managers);
     }
 
@@ -31,9 +31,11 @@ service cloud.firestore {
     match /teams/{id} {
       allow get: if signed() && (resource == null || admin() || mine(resource.data));
       allow list: if signed() && (admin() || mine(resource.data));
-      allow create: if signed() && id == request.auth.uid && request.resource.data.owner == request.auth.uid
+      allow create: if admin() || (signed() && request.resource.data.owner == request.auth.uid
+        && (id == request.auth.uid || (id in [request.auth.uid + '_2', request.auth.uid + '_3', request.auth.uid + '_4', request.auth.uid + '_5']
+          && get(/databases/$(db)/documents/teams/$(request.auth.uid)).data.status == 'Confirmed'))
         && request.resource.data.ownerEmail == mail() && request.resource.data.status == 'Pending'
-        && request.resource.data.managers.size() == 0 && request.resource.data.players.size() == 6;
+        && request.resource.data.managers.size() == 0 && request.resource.data.players.size() == 6);
       allow update: if admin() || (signed() && mine(resource.data)
         && request.resource.data.status == resource.data.status
         && request.resource.data.owner == resource.data.owner
