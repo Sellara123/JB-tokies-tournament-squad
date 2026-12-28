@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cek sistem · WARZONE RIVALS Squad Tournament by JB Tokies #1</title><meta name="description" content="Panduan WARZONE RIVALS Squad Tournament by JB Tokies #1."><meta name="theme-color" content="#15110f">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<main class="wrap"><section class="page-h"><h2>Cek sistem</h2><p class="lead">Untuk panitia: memeriksa sambungan Apps Script.</p></section><div class="panel"><p id="r">Memeriksa…</p></div><div style="height:70px"></div></main>
+<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script>
+<script>fetch(window.JB.API_URL).then(r => r.json()).then(j => { document.querySelector("#r").textContent = !j.ok ? "Apps Script menjawab dengan error." : j.version === "3.1" ? "Apps Script tersambung, versi 3.1 (terbaru)." : "Tersambung, tetapi masih versi " + j.version + ". Deploy New version."; }).catch(() => { document.querySelector("#r").textContent = "Tidak tersambung. Cek URL /exec dan akses deploy harus Anyone."; });</script>
+<script type="module" src="js/auth.js"></script></body></html>
