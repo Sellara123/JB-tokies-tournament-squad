@@ -250,7 +250,7 @@ const A = {
 
 // ---------- API publik untuk halaman ----------
 const login = async () => {
-  if (!au) return toast("Konfigurasi Firebase belum diisi di js/config.js.", "err");
+  if (!au) return toast("Konfiguarasi Firebase belum diisi di js/config.js.", "err");
   const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
   try { await signInWithPopup(au, p); }
   catch (e) {
