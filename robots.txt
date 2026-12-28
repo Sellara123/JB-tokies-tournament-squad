@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html
-Sitemap: https://jb-tokies-squad-tour.web.app/sitemap.xml
+Sitemap: https://reza-permana.my.id/sitemap.xml
