@@ -5,13 +5,13 @@
 window.JB = {
   FIREBASE: {
     apiKey: "AIzaSyBoRlPjo5A6UNYi3jU9uVkSVHx9i_w-R6k",
-‎authDomain: "jb-tokies-squad-tour-2027.firebaseapp.com",
-‎databaseURL: "https://jb-tokies-squad-tour-2027-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId: "jb-tokies-squad-tour-2027",
-     storageBucket: "jb-tokies-squad-tour-2027.firebasestorage.app",
-‎messagingSenderId: "998590564637",
- appId: "1:998590564637:web:ca35023b4202fc72ec79f4",
- measurementId: "G-6RPJ7V1QLC"
+    authDomain: "jb-tokies-squad-tour-2027.firebaseapp.com",
+    databaseURL: "https://jb-tokies-squad-tour-2027-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "jb-tokies-squad-tour-2027",
+    storageBucket: "jb-tokies-squad-tour-2027.firebasestorage.app",
+    messagingSenderId: "998590564637",
+    appId: "1:998590564637:web:ca35023b4202fc72ec79f4",
+    measurementId: "G-6RPJ7V1QLC"
   },
   API_URL: "https://script.google.com/macros/s/AKfycbxuVLnCkTjQGNrf5ojTYdxdc7zcJ6bc1B-hMF3kZbbIf-CfzGfiLcRMlaa7EET7EEpW/exec",
 
@@ -25,30 +25,30 @@ window.JB = {
 
   // ---------- Angka utama ----------
   SLOTS: 32,                                   // kuota tim (samakan dengan Code.gs)
-  PRIZE: "7.500 Gold",
-  REG_OPEN: "29 Desember 2026",
-  REG_CLOSE: "23 Januari 2027",
-  START: "25 Januari 2027",
-  FINAL: "31 Januari 2027",
-  REG_CLOSE_ISO: "2027-01-24T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
-  START_ISO: "2027-01-25T09:00:00+07:00",
+  PRIZE: "Rp 25.000.000",
+  REG_OPEN: "27 Desember 2026",
+  REG_CLOSE: "3 Januari 2027",
+  START: "9 Januari 2027",
+  FINAL: "17 Januari 2027",
+  REG_CLOSE_ISO: "2027-01-03T23:59:00+07:00",  // dipakai hitung mundur dan penutupan form
+  START_ISO: "2027-01-09T09:00:00+07:00",
   TIMEZONE: "WIB (UTC+7)",
-  FORMAT: "Single elimination · Bo1 · Final Bo5",
+  FORMAT: "Single elimination · Bo3 · Final Bo5",
   FEE: "Gratis",                               // ubah jika ada biaya, misal "Rp 50.000 per tim"
 
-  PRIZES: [["Juara 1", "3000 Gold"], ["Juara 2", "Rp 2.500 Gold"], ["Juara 3", "Rp 1.500 Gold"]],
+  PRIZES: [["Juara 1", "Rp 12.500.000"], ["Juara 2", "Rp 7.500.000"], ["Juara 3", "Rp 3.500.000"], ["MVP", "Rp 1.500.000"]],
 
-  TIMELINE: [["29 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["24 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["25 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["26 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["31 Jan", "Final", "Grand final Bo5 dan MVP."]],
-  ROUNDS: [["Babak 32 besar", "Bo1", "25 Jan"], ["Babak 16 besar", "Bo2", "27 Jan"], ["Perempat final", "Bo3", "29 Jan"], ["Semifinal", "Bo3", "30 Jan"], ["Final", "Bo5", "31 Jan"]],
+  TIMELINE: [["27 Des", "Pendaftaran dibuka", "Kuota 32 tim."], ["3 Jan", "Pendaftaran ditutup", "Pukul 23.59 WIB."], ["5 Jan", "Bracket dirilis", "Setelah verifikasi roster."], ["9 Jan", "Babak 32 besar", "Jadwal per match ada di halaman Jadwal."], ["17 Jan", "Final", "Grand final Bo5 dan MVP."]],
+  ROUNDS: [["Babak 32 besar", "Bo3", "9 Jan"], ["Babak 16 besar", "Bo3", "10 Jan"], ["Perempat final", "Bo3", "13 Jan"], ["Semifinal", "Bo3", "16 Jan"], ["Final", "Bo5", "17 Jan"]],
 
   // ---------- Kontak dan komunitas (kosong = tombol disembunyikan) ----------
-  EMAIL: "sabadaorganizer@gmail.com",
+  EMAIL: "",
   DISCORD_URL: "", WA_URL: "", RULEBOOK_URL: "",
-  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "https://tiktok.com/@mamastokies",
-  STREAM_URL: "https://www.youtube.com/live/Dr0UrHVWoKA?si=N7-GH8SgPJw3kEg1",                              // link siaran langsung (YouTube/TikTok/Twitch)
+  INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "",
+  STREAM_URL: "",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
-  SPONSORS: [["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"], ["BloodStrike Indonesia","https://tournament-jb-tokies.vercel.app/img/LOGO122.png"], ["NetEase Games","https://tournament-jb-tokies.vercel.app/img/netis-removebg.png"]],
+  SPONSORS: [],
 
   NATIONS: { Indonesia: "id", Malaysia: "my", Singapura: "sg", Filipina: "ph", Thailand: "th", Vietnam: "vn", Bangladesh: "bd", "Sri Lanka": "lk", India: "in", Brunei: "bn", Lainnya: "" },
 
