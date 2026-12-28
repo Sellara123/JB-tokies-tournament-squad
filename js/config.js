@@ -45,7 +45,7 @@ window.JB = {
   EMAIL: "",
   DISCORD_URL: "", WA_URL: "", RULEBOOK_URL: "",
   INSTAGRAM_URL: "", YOUTUBE_URL: "", TIKTOK_URL: "",
-  STREAM_URL: "",                              // link siaran langsung (YouTube/TikTok/Twitch)
+  STREAM_URL: "https://www.youtube.com/live/Dr0UrHVWoKA?si=N7-GH8SgPJw3kEg1",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
   SPONSORS: ["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"],
