@@ -15,7 +15,8 @@ async function load(U) {
   app.innerHTML = window.UI.skeleton(3);
   const m = await Auth.call({ action: "me" });
   if (!m.ok) return app.innerHTML = `<div class="empty">${ic("alert")}<span>${esc(m.error)}</span></div>`;
-  app.innerHTML = (m.isAdmin ? `<p><a class="btn gold" href="admin.html">${ic("shield")} Buka panel admin</a></p>` : "") + team(m.team, U, m.isOwner);
+  app.innerHTML = (m.isAdmin ? `<p><a class="btn gold" href="admin.html">${ic("shield")} Buka panel admin</a></p>` : "") + (m.teams.length > 1 ? `<p><label>Tim yang dikelola <select id="pick">${m.teams.map(t => `<option value="${esc(t.row)}" ${m.team && t.row === m.team._row ? "selected" : ""}>${esc(t.team)} (${esc(t.status)})</option>`).join("")}</select></label></p>` : "") + (m.team ? `<p><a class="btn ghost sm" href="index.html#daftar">Tambah tim (maks. 5)</a></p>` : "") + team(m.team, U, m.isOwner);
+  const pk = $("#pick"); if (pk) pk.onchange = () => { try { localStorage.setItem("jb_team", pk.value); } catch { } location.reload(); };
   window.UI.reveal();
 }
 

@@ -30,16 +30,19 @@ const apps = async b => {
 
 // ---------- Pemetaan data ----------
 const flat = (d, id) => {
-  const o = { id: id.slice(0, 6).toUpperCase(), _row: id, team: d.team, tag: d.tag, nation: d.nation, city: d.city, captain: d.captain, phone: d.phone, email: d.email, discord: d.discord || "", status: d.status, note: d.note || "", owner: d.ownerEmail, managers: (d.managers || []).join(","), logo: d.logo || "", created: d.created && d.created.toDate ? d.created.toDate().toISOString() : "" };
+  const o = { id: codeOf(id), _row: id, team: d.team, tag: d.tag, nation: d.nation, city: d.city, captain: d.captain, phone: d.phone, email: d.email, discord: d.discord || "", status: d.status, note: d.note || "", owner: d.ownerEmail, managers: (d.managers || []).join(","), logo: d.logo || "", created: d.created && d.created.toDate ? d.created.toDate().toISOString() : "" };
   for (let i = 1; i <= 6; i++) { const p = (d.players || [])[i - 1] || {}; o["p" + i + "Name"] = p.name || ""; o["p" + i + "Id"] = p.id || ""; o["p" + i + "Photo"] = p.photo || ""; }
   return o;
 };
 const pubOf = d => ({ team: d.team, tag: d.tag, nation: d.nation, logo: d.logo || "", players: (d.players || []).map((p, i) => ({ name: p.name, photo: p.photo || "", sub: i > 3 })).filter(p => p.name) });
 
-const mine = async u => {
-  const s = await getDoc(doc(db, "teams", u.uid)); if (s.exists()) return [s.id, s.data()];
-  const q = await getDocs(query(collection(db, "teams"), where("managers", "array-contains", u.email))); return q.docs[0] ? [q.docs[0].id, q.docs[0].data()] : null;
+const MAX_TEAM = 5;
+const codeOf = id => id.slice(0, 6).toUpperCase() + (id.includes("_") ? "-" + id.split("_")[1] : "");
+const teamsOf = async u => {
+  const [o, m] = await Promise.all([getDocs(query(collection(db, "teams"), where("owner", "==", u.uid))), getDocs(query(collection(db, "teams"), where("managers", "array-contains", u.email)))]);
+  return [...new Map([...o.docs, ...m.docs].map(d => [d.id, d.data()]))];
 };
+const mine = async u => { const l = await teamsOf(u); let p; try { p = localStorage.getItem("jb_team"); } catch { } return l.find(t => t[0] === p) || l[0] || null; };
 
 const rosterOf = (b, old) => {
   const ids = [], players = [];
@@ -62,27 +65,42 @@ const audit = (action, target, detail) => { const u = U(); if (!u) return; setDo
 
 // ---------- Aksi ----------
 const A = {
+  async adminAdd(b) {
+    const u = U(); if (!u || !(await getDoc(doc(db, "admins", u.email))).exists()) return err("Khusus admin.");
+    const team = String(b.team || "").trim().slice(0, 30), tag = String(b.tag || "").trim().toUpperCase(), mail = String(b.email || "").trim().toLowerCase();
+    if (!slug(team) || !/^[A-Z0-9]{2,5}$/.test(tag) || !/^\S+@\S+\.\S+$/.test(mail)) return err("Isi nama tim, tag 2-5 karakter, dan email manager yang benar.");
+    const { ids, players } = rosterOf(b, []), ref = doc(collection(db, "teams")), bt = writeBatch(db);
+    bt.set(ref, { team, tag, nation: "Indonesia", city: String(b.city || "").trim(), captain: String(b.captain || "").trim(), phone: String(b.phone || "").trim(), email: mail, discord: "", status: "Pending", note: "", owner: u.uid + "-admin", ownerEmail: mail, managers: [mail], logo: "", players, created: serverTimestamp() });
+    bt.set(doc(db, "claims", "t_" + slug(team)), { o: ref.id });
+    ids.forEach(g => bt.set(doc(db, "claims", "g_" + g), { o: ref.id }));
+    try { await bt.commit(); } catch (e) { return err(e.code === "permission-denied" ? "Nama tim atau ID game sudah dipakai, atau aturan Firestore belum dipublish." : fsMsg(e)); }
+    audit("tambah_tim", team, mail); apps({ action: "mirror", id: ref.id }); return { ok: true };
+  },
+
   async register(b) {
     const u = U(); if (!u) return err("Masuk dengan Google dulu.");
     if (b.website) return { ok: true, id: "OK", token: u.uid };           // honeypot bot
     const o = window.UI.state.set.regOpen; if (o === false || (o !== true && J.REG_CLOSE_ISO && Date.now() > new Date(J.REG_CLOSE_ISO).getTime())) return err("Pendaftaran sudah ditutup.");
-    if (await mine(u)) return err("Akun Google ini sudah terhubung ke sebuah tim. Buka Dashboard untuk mengelolanya.");
+    const own = (await teamsOf(u)).filter(t => t[1].owner === u.uid);
+    if (own.length >= MAX_TEAM) return err("Satu akun maksimal " + MAX_TEAM + " tim.");
+    if (own.length && !own.some(t => t[0] === u.uid && t[1].status === "Confirmed")) return err("Untuk menambah tim, tim pertama harus berstatus Confirmed dulu.");
+    const tid = [1, 2, 3, 4, 5].map(n => n === 1 ? u.uid : u.uid + "_" + n).find(x => !own.some(t => t[0] === x));
     const team = String(b.team || "").trim(), tag = String(b.tag || "").trim().toUpperCase();
     if (team.length < 2) return err("Nama tim minimal 2 karakter.");
     if (!slug(team)) return err("Nama tim harus mengandung huruf latin atau angka.");
     if (!/^[A-Z0-9]{2,5}$/.test(tag)) return err("Tag tim 2 sampai 5 huruf atau angka.");
     const { ids, players } = rosterOf(b, []), bt = writeBatch(db);
-    bt.set(doc(db, "teams", u.uid), { team: team.slice(0, 30), tag, nation: b.nation, city: String(b.city || "").trim().slice(0, 40), captain: String(b.captain || "").trim().slice(0, 40), phone: String(b.phone || "").trim(), email: u.email, discord: String(b.discord || "").trim().slice(0, 40), status: "Pending", note: "", owner: u.uid, ownerEmail: u.email, managers: [], logo: "", players, created: serverTimestamp() });
-    bt.set(doc(db, "claims", "t_" + slug(team)), { o: u.uid });
-    ids.forEach(g => bt.set(doc(db, "claims", "g_" + g), { o: u.uid }));
+    bt.set(doc(db, "teams", tid), { team: team.slice(0, 30), tag, nation: b.nation, city: String(b.city || "").trim().slice(0, 40), captain: String(b.captain || "").trim().slice(0, 40), phone: String(b.phone || "").trim(), email: u.email, discord: String(b.discord || "").trim().slice(0, 40), status: "Pending", note: "", owner: u.uid, ownerEmail: u.email, managers: [], logo: "", players, created: serverTimestamp() });
+    bt.set(doc(db, "claims", "t_" + slug(team)), { o: tid });
+    ids.forEach(g => bt.set(doc(db, "claims", "g_" + g), { o: tid }));
     try { await bt.commit(); } catch (e) { return err(e.code === "permission-denied" ? "Nama tim atau salah satu ID game sudah terdaftar oleh tim lain, atau aturan Firestore belum dipublish." : fsMsg(e)); }
-    apps({ action: "mail", type: "registered", id: u.uid }); apps({ action: "mirror", id: u.uid });
-    return { ok: true, id: u.uid.slice(0, 6).toUpperCase(), token: u.uid };
+    apps({ action: "mail", type: "registered", id: tid }); apps({ action: "mirror", id: tid });
+    return { ok: true, id: codeOf(tid), token: tid };
   },
 
   async me() {
     const u = U(), m = await mine(u), a = (await getDoc(doc(db, "admins", u.email))).exists();
-    return { ok: true, isAdmin: a, isOwner: !!m && m[1].owner === u.uid, team: m ? flat(m[1], m[0]) : null };
+    return { ok: true, teams: (await teamsOf(u)).map(t => ({ row: t[0], team: t[1].team, status: t[1].status })), isAdmin: a, isOwner: !!m && m[1].owner === u.uid, team: m ? flat(m[1], m[0]) : null };
   },
 
   async update(b) {
