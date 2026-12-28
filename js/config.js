@@ -48,7 +48,7 @@ window.JB = {
   STREAM_URL: "https://www.youtube.com/live/Dr0UrHVWoKA?si=N7-GH8SgPJw3kEg1",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
-  SPONSORS: [["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"], ["BloodStrike Indonesia","https://tournament-jb-tokies.vercel.app/img/LOGO122.png"], ["NetEase Games","https://tournament-jb-tokies.vercel.app/img/NetEase Games-removebg.png"]],
+  SPONSORS: [["sabada-organizer", "https://tournament-jb-tokies.vercel.app/img/20260104_202807.png"], ["BloodStrike Indonesia","https://tournament-jb-tokies.vercel.app/img/LOGO122.png"], ["NetEase Games","https://tournament-jb-tokies.vercel.app/img/netis-removebg.png"]],
 
   NATIONS: { Indonesia: "id", Malaysia: "my", Singapura: "sg", Filipina: "ph", Thailand: "th", Vietnam: "vn", Bangladesh: "bd", "Sri Lanka": "lk", India: "in", Brunei: "bn", Lainnya: "" },
 
