@@ -1,29 +1,130 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Cek Sistem · WARZONE RIVALS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#140a24 radial-gradient(#ffffff12 1.5px,transparent 1.6px) 0 0/14px 14px;color:#f6f0ff;font:15px/1.45 system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:16px}h1{font:900 2rem Impact,sans-serif;color:#ffd93d;text-shadow:3px 3px 0 #000;margin:8px 0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats div,.bar,details{border:3px solid #000;border-radius:8px;background:#221236}
-.stats div{padding:8px 2px;font-size:.75rem;text-align:center}.stats b{display:block;font-size:1.6rem}
-.bar{height:16px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;background:#35d07f;transition:width .3s}
-.tools{display:flex;flex-wrap:wrap;gap:8px}.tools>*{font:inherit;padding:10px;border:3px solid #000;border-radius:8px}.tools input{flex:1;min-width:160px}button{background:#ff2e7e;color:#fff;font-weight:700;cursor:pointer}
-details{margin-top:12px}summary{padding:12px;font-weight:800;cursor:pointer}
-.row{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #ffffff1c}.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;color:#bbaed0}
-.tag{font-weight:800;font-size:.75rem}.ok{color:#35d07f}.warn{color:#ffd93d}.fail{color:#ff5c6c}.wait{color:#9d8fb5}
+:root{
+  --bg:#140a24; --panel:#221236; --panel2:#1a0e2c; --line:#ffffff14;
+  --ok:#35d07f; --warn:#ffd93d; --fail:#ff5c6c; --wait:#9d8fb5;
+  --gold:#ffd93d; --pink:#ff2e7e; --txt:#f6f0ff; --muted:#bbaed0;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--txt);
+  font:15px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #3a1d6e33, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #ff2e7e22, transparent 60%),
+    var(--bg) radial-gradient(#ffffff12 1.5px,transparent 1.6px) 0 0/14px 14px;
+  min-height:100vh;
+}
+main{max-width:1080px;margin:auto;padding:18px 16px 60px}
+/* HEADER */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:44px;height:44px;border-radius:10px;border:3px solid #000;background:linear-gradient(135deg,var(--gold),var(--pink));display:grid;place-items:center;font:900 1.2rem Impact,sans-serif;color:#140a24;box-shadow:3px 3px 0 #000}
+.brand h1{font:900 1.55rem/1 Impact,sans-serif;color:var(--gold);text-shadow:3px 3px 0 #000;margin:0;letter-spacing:.5px}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:.78rem}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:2px solid #000;border-radius:999px;background:var(--panel);font-size:.75rem;font-weight:700}
+.pill .dot{width:10px;height:10px;border-radius:50%;background:var(--wait);box-shadow:0 0 10px currentColor;animation:pulse 1.4s infinite}
+.pill.run .dot{background:var(--warn)} .pill.ok .dot{background:var(--ok);animation:none} .pill.fail .dot{background:var(--fail)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+#time{margin:0 0 14px;color:var(--muted);font-size:.78rem}
+/* STAT GRID */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats button{all:unset;cursor:pointer;text-align:center;padding:12px 6px;border:3px solid #000;border-radius:10px;background:var(--panel);transition:.15s transform,.15s box-shadow;position:relative;overflow:hidden}
+.stats button:hover{transform:translateY(-2px);box-shadow:0 6px 0 #000}
+.stats button.active{outline:2px solid var(--gold);outline-offset:2px}
+.stats button .num{display:block;font-size:1.8rem;font-weight:900;line-height:1}
+.stats button .cap{font-size:.7rem;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.stats .s-ok .num{color:var(--ok)} .stats .s-warn .num{color:var(--warn)} .stats .s-fail .num{color:var(--fail)} .stats .s-all .num{color:var(--gold)}
+/* PROGRESS */
+.bar{height:14px;margin:14px 0;border:3px solid #000;border-radius:8px;background:var(--panel2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--fail),var(--warn),var(--ok));transition:width .35s ease}
+/* TOOLS */
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools>*{font:inherit;padding:10px 12px;border:3px solid #000;border-radius:8px;background:var(--panel);color:var(--txt)}
+.tools input{flex:1;min-width:160px}
+.tools button{background:var(--pink);color:#fff;font-weight:700;cursor:pointer}
+.tools button:hover{filter:brightness(1.1)}
+.tools button:active{transform:translateY(2px)}
+/* TECH */
+.tech{margin-top:14px;border:3px solid #000;border-radius:10px;background:var(--panel);overflow:hidden}
+.tech summary{padding:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#00000033,transparent)}
+.tech summary::marker{color:var(--gold)}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px}
+.tech-item{border:2px solid #000;border-radius:8px;background:var(--panel2);padding:8px 10px}
+.tech-item .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.tech-item .v{font-size:.85rem;font-weight:700;color:var(--gold);overflow-wrap:anywhere}
+/* GROUPS */
+details.group{margin-top:12px;border:3px solid #000;border-radius:10px;background:var(--panel);overflow:hidden}
+details.group summary{padding:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#00000033,transparent)}
+details.group summary .bar-mini{flex:1;height:8px;border:2px solid #000;border-radius:6px;background:var(--panel2);overflow:hidden;max-width:180px;margin-left:auto}
+details.group summary .bar-mini i{display:block;height:100%;background:var(--ok)}
+details.group summary .count{font-size:.72rem;color:var(--muted)}
+.row{display:flex;gap:10px;padding:8px 12px;border-top:1px solid var(--line);align-items:flex-start}
+.row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.row small{display:block;color:var(--muted);font-size:.75rem}
+.tag{font-weight:800;font-size:.68rem;padding:3px 7px;border-radius:5px;border:2px solid #000;white-space:nowrap;letter-spacing:.4px}
+.tag.ok{color:var(--ok);background:#35d07f12} .tag.warn{color:var(--warn);background:#ffd93d12} .tag.fail{color:var(--fail);background:#ff5c6c12} .tag.wait{color:var(--wait);background:#9d8fb512}
+/* CONSOLE */
+.console{margin-top:14px;border:3px solid #000;border-radius:10px;background:#0b0616;overflow:hidden}
+.console .ch{padding:8px 12px;background:#00000055;font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.console pre{margin:0;padding:10px 12px;max-height:220px;overflow:auto;font-size:.75rem;line-height:1.6;color:#c9b8e8;white-space:pre-wrap;word-break:break-word}
+.console pre .c-ok{color:var(--ok)} .console pre .c-warn{color:var(--warn)} .console pre .c-fail{color:var(--fail)} .console pre .c-wait{color:var(--wait)}
+/* EMPTY */
+.empty{padding:18px 12px;color:var(--muted);text-align:center;font-size:.85rem}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.brand h1{font-size:1.25rem}.pill{margin-left:0}}
 </style></head><body><main>
-<h1>CEK SISTEM</h1><p id="time" aria-live="polite"></p>
-<div class="stats"><div class="ok"><b id="nok">0</b>Lolos</div><div class="warn"><b id="nwarn">0</b>Perhatian</div><div class="fail"><b id="nfail">0</b>Gagal</div><div><b id="nall">0</b>Total</div></div>
+
+<div class="top">
+  <div class="logo">W</div>
+  <div class="brand">
+    <h1>CEK SISTEM</h1>
+    <p>WARZONE RIVALS · diagnosa otomatis infrastruktur turnamen</p>
+  </div>
+  <div class="pill" id="pill"><span class="dot"></span><span id="pillText">Menunggu</span></div>
+</div>
+<p id="time" aria-live="polite"></p>
+
+<div class="stats">
+  <button class="s-ok" data-f="ok"><span class="num" id="nok">0</span><span class="cap">Lolos</span></button>
+  <button class="s-warn" data-f="warn"><span class="num" id="nwarn">0</span><span class="cap">Perhatian</span></button>
+  <button class="s-fail" data-f="fail"><span class="num" id="nfail">0</span><span class="cap">Gagal</span></button>
+  <button class="s-all" data-f=""><span class="num" id="nall">0</span><span class="cap">Total</span></button>
+</div>
 <div class="bar"><i id="bar"></i></div>
-<div class="tools"><input id="q" type="search" placeholder="Cari pemeriksaan" aria-label="Cari"><select id="f" aria-label="Saring"><option value="">Semua status</option><option value="fail">Gagal</option><option value="warn">Perhatian</option><option value="ok">Lolos</option></select><button id="run">Cek ulang</button><button id="copy">Salin laporan</button></div>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Cari pemeriksaan…" aria-label="Cari">
+  <select id="f" aria-label="Saring">
+    <option value="">Semua status</option>
+    <option value="fail">Gagal</option>
+    <option value="warn">Perhatian</option>
+    <option value="ok">Lolos</option>
+  </select>
+  <button id="run">⟳ Cek ulang</button>
+  <button id="copy">⧉ Salin laporan</button>
+</div>
+
+<details class="tech" open>
+  <summary>🖥️ Teknologi Terdeteksi</summary>
+  <div class="tech-grid" id="techGrid"></div>
+</details>
+
 <div id="out"></div>
+
+<div class="console">
+  <div class="ch"><span>› konsol log</span><span id="consoleCount">0 event</span></div>
+  <pre id="consoleLog">Menunggu hasil…</pre>
+</div>
+
 </main>
 <script src="js/config.js"></script>
 <script>
 (() => {
-const J = window.JB || {}, F = J.FIREBASE || {}, $ = s => document.querySelector(s);
+const J = window.JB || {}, F = J.FIREBASE || {}, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAGES = "index teams bracket jadwal hasil info panduan poster rulebook dashboard admin tambah cek 404".split(" ");
 const FILES = "css/style.css js/config.js js/auth.js js/app.js js/common.js js/icons.js js/particles.js js/admin.js js/bracket.js js/dash.js js/jadwal.js js/teams.js sw.js robots.txt sitemap.xml img/logo.svg img/favicon.svg img/og.svg img/comic-bg.svg img/icon-192.png img/icon-512.png".split(" ");
-let checks = [], busy = false, last = 0;
+let checks = [], busy = false, last = 0, logs = [];
 const add = (group, name, fn) => checks.push({ group, name, fn, s: "wait", d: "Menunggu" });
 const res = (s, d) => ({ s, d }), yes = (c, d, bad = "fail") => res(c ? "ok" : bad, d);
 const timed = async (url, opt = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), a = performance.now(); try { const r = await fetch(url, { cache: "no-store", signal: c.signal, ...opt }); const text = await r.text(); return { r, text, ms: Math.round(performance.now() - a) }; } finally { clearTimeout(t); } };
@@ -77,28 +178,125 @@ function build() {
   add(P, "Lebar halaman pas", () => yes(document.documentElement.scrollWidth <= innerWidth, innerWidth + " px", "warn"));
 }
 
+/* ============ TEKNOLOGI TERDETEKSI ============ */
+function detectTech() {
+  const ua = navigator.userAgent, conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+  const map = [
+    ["Peramban", navigator.userAgentData?.brands?.[0]?.brand || (/(Edg|Chrome|Firefox|Safari|OPR)\/[\d.]+/.exec(ua) || ["-"])[0] || "Tidak diketahui"],
+    ["Versi", (/(Edg|Chrome|Firefox|Safari|OPR)\/[\d.]+/.exec(ua) || ["-"])[0] || "-"],
+    ["Mesin", (/AppleWebKit/.test(ua) ? "WebKit" : /Gecko/.test(ua) ? "Gecko" : "Blink/Other")],
+    ["Sistem", navigator.platform || "?"],
+    ["Bahasa", (navigator.languages || [navigator.language]).slice(0, 2).join(", ")],
+    ["Zona waktu", Intl.DateTimeFormat().resolvedOptions().timeZone || "-"],
+    ["Resolusi", innerWidth + " × " + innerHeight + " px"],
+    ["Rasio piksel", (devicePixelRatio || 1) + "x"],
+    ["Core CPU", (navigator.hardwareConcurrency || "?") + " inti"],
+    ["Memori", navigator.deviceMemory ? navigator.deviceMemory + " GB" : "tidak terbaca"],
+    ["Jaringan", conn.effectiveType ? conn.effectiveType + " · " + (conn.downlink || "?") + " Mbps" : (navigator.onLine ? "online" : "offline")],
+    ["Sentuh", navigator.maxTouchPoints ? navigator.maxTouchPoints + " titik" : "tidak"],
+    ["Tema", matchMedia("(prefers-color-scheme:dark)").matches ? "gelap" : "terang"],
+    ["Dukungan PWA", ("serviceWorker" in navigator) ? "ya" : "tidak"],
+    ["Waktu muat", (performance.timing ? (performance.timing.loadEventEnd - performance.timing.navigationStart) : 0) + " ms"],
+  ];
+  const grid = $("#techGrid"); grid.innerHTML = "";
+  map.forEach(([k, v]) => {
+    const d = document.createElement("div"); d.className = "tech-item";
+    d.innerHTML = `<div class="k">${k}</div><div class="v">${v}</div>`;
+    grid.appendChild(d);
+  });
+}
+
+/* ============ DRAW ============ */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const label = { ok: "LOLOS", warn: "PERHATIAN", fail: "GAGAL", wait: "…" };
 const closed = new Set();
 function draw() {
   const q = $("#q").value.toLowerCase(), f = $("#f").value, groups = {};
   for (const k of ["ok", "warn", "fail"]) $("#n" + k).textContent = checks.filter(c => c.s === k).length;
-  $("#nall").textContent = checks.length; $("#bar").style.width = checks.filter(c => c.s !== "wait").length / checks.length * 100 + "%";
+  $("#nall").textContent = checks.length;
+  const done = checks.filter(c => c.s !== "wait").length;
+  $("#bar").style.width = checks.length ? done / checks.length * 100 + "%" : "0%";
+  // pill
+  const pill = $("#pill"), pt = $("#pillText");
+  pill.className = "pill" + (busy ? " run" : checks.some(c => c.s === "fail") ? " fail" : checks.every(c => c.s === "ok") && checks.length ? " ok" : "");
+  pt.textContent = busy ? "Menjalankan…" : checks.some(c => c.s === "fail") ? "Ada masalah" : checks.every(c => c.s === "ok") && checks.length ? "Semua sehat" : "Selesai";
+  // filter
   checks.filter(c => (!f || c.s === f) && (c.group + " " + c.name).toLowerCase().includes(q)).forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
-  $("#out").replaceChildren(...Object.entries(groups).map(([g, list]) => {
-    const d = el("details"); d.open = !closed.has(g); const s = el("summary", "", g + " (" + list.filter(c => c.s === "ok").length + "/" + list.length + ")");
-    s.onclick = () => closed[d.open ? "add" : "delete"](g); d.append(s, ...list.map(c => { const r = el("div", "row"), t = el("span", "", c.name); t.append(el("small", "", c.d)); r.append(t, el("b", "tag " + c.s, label[c.s])); return r; })); return d; }));
+  const wrap = $("#out"); wrap.innerHTML = "";
+  if (!Object.keys(groups).length) { wrap.appendChild(el("div", "empty", "Tidak ada pemeriksaan yang cocok.")); return; }
+  Object.entries(groups).forEach(([g, list]) => {
+    const d = el("details", "group"); d.open = !closed.has(g);
+    const s = el("summary");
+    const okc = list.filter(c => c.s === "ok").length, failc = list.filter(c => c.s === "fail").length;
+    const sum = el("span", "", g + " "); sum.appendChild(el("span", "count", "(" + okc + "/" + list.length + ")"));
+    const barMini = el("span", "bar-mini"); const bi = el("i"); bi.style.width = (okc / list.length * 100) + "%"; if (failc) bi.style.background = "var(--fail)"; barMini.appendChild(bi);
+    s.append(sum, barMini);
+    s.onclick = () => closed[d.open ? "add" : "delete"](g);
+    d.appendChild(s);
+    list.forEach(c => {
+      const r = el("div", "row"), t = el("span", "", c.name);
+      t.appendChild(el("small", "", c.d));
+      r.append(t, el("b", "tag " + c.s, label[c.s]));
+      d.appendChild(r);
+    });
+    wrap.appendChild(d);
+  });
 }
+
+/* ============ CONSOLE LOG ============ */
+function pushLog(group, name, s, d) {
+  const t = new Date().toLocaleTimeString("id-ID", { hour12: false });
+  logs.push({ t, group, name, s, d });
+  if (logs.length > 200) logs.shift();
+  const cls = s === "ok" ? "c-ok" : s === "warn" ? "c-warn" : s === "fail" ? "c-fail" : "c-wait";
+  const pre = $("#consoleLog");
+  const line = `<span class="${cls}">${label[s]}</span> | ${group} | ${name} | ${d}`;
+  pre.insertAdjacentHTML("beforeend", (pre.textContent && pre.textContent !== "Menunggu hasil…" ? "\n" : "") + line);
+  pre.scrollTop = pre.scrollHeight;
+  $("#consoleCount").textContent = logs.length + " event";
+}
+
+/* ============ RUN ============ */
 async function run() {
-  if (busy) return; busy = true; build(); draw();
+  if (busy) return; busy = true;
+  logs = []; $("#consoleLog").textContent = ""; $("#consoleCount").textContent = "0 event";
+  build(); draw(); detectTech();
   let i = 0, n = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => { while (i < checks.length) { const c = checks[i++]; try { Object.assign(c, await c.fn()); } catch (e) { Object.assign(c, res("fail", e.name === "AbortError" ? "Waktu habis" : e.message)); } if (++n % 8 === 0) draw(); } }));
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (i < checks.length) {
+      const c = checks[i++];
+      try { Object.assign(c, await c.fn()); } catch (e) { Object.assign(c, res("fail", e.name === "AbortError" ? "Waktu habis" : e.message)); }
+      pushLog(c.group, c.name, c.s, c.d);
+      if (++n % 8 === 0) draw();
+    }
+  }));
   draw(); busy = false; last = Date.now();
 }
-$("#q").oninput = draw; $("#f").onchange = draw; $("#run").onclick = run;
-$("#copy").onclick = async e => { const t = checks.filter(c => c.s !== "ok").map(c => label[c.s] + " | " + c.group + " | " + c.name + " | " + c.d).join("\n") || "Semua lolos"; try { await navigator.clipboard.writeText(t); e.target.textContent = "Tersalin"; } catch { prompt("Salin laporan:", t); } };
-setInterval(() => { if (!last || busy) return; const left = 60 - Math.floor((Date.now() - last) / 1000); $("#time").textContent = "Cek terakhir " + new Date(last).toLocaleTimeString("id-ID") + ". Cek ulang otomatis dalam " + Math.max(left, 0) + " detik."; if (left <= 0 && !document.hidden) run(); }, 1000);
+
+/* ============ EVENTS ============ */
+$("#q").oninput = draw; $("#f").onchange = draw;
+$("#run").onclick = run;
+$("#copy").onclick = async e => {
+  const t = checks.filter(c => c.s !== "ok").map(c => label[c.s] + " | " + c.group + " | " + c.name + " | " + c.d).join("\n") || "Semua lolos";
+  try { await navigator.clipboard.writeText(t); e.target.textContent = "✓ Tersalin"; setTimeout(() => e.target.textContent = "⧉ Salin laporan", 1500); }
+  catch { prompt("Salin laporan:", t); }
+};
+$$(".stats button").forEach(b => b.onclick = () => {
+  const f = b.dataset.f;
+  $$(".stats button").forEach(x => x.classList.toggle("active", x === b));
+  $("#f").value = f; draw();
+});
+
+/* ============ AUTO REFRESH ============ */
+setInterval(() => {
+  if (!last || busy) return;
+  const left = 60 - Math.floor((Date.now() - last) / 1000);
+  $("#time").textContent = "⏱ Cek terakhir " + new Date(last).toLocaleTimeString("id-ID") + " · cek ulang otomatis dalam " + Math.max(left, 0) + " detik";
+  if (left <= 0 && !document.hidden) run();
+}, 1000);
 addEventListener("online", run); addEventListener("offline", run);
+addEventListener("resize", () => detectTech());
+
 run();
 })();
 </script></body></html>
