@@ -1,11 +1,104 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cek sistem · WARZONE RIVALS Squad Tournament by JB Tokies #1</title><meta name="description" content="Panduan WARZONE RIVALS Squad Tournament by JB Tokies #1."><meta name="theme-color" content="#15110f">
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"></head><body>
-<main class="wrap"><section class="page-h"><h2>Cek sistem</h2><p class="lead">Untuk panitia: memeriksa sambungan Apps Script.</p></section><div class="panel"><p id="r">Memeriksa…</p></div><div style="height:70px"></div></main>
-<script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/common.js"></script><script src="js/particles.js"></script>
-<script>fetch(window.JB.API_URL).then(r => r.json()).then(j => { document.querySelector("#r").textContent = !j.ok ? "Apps Script menjawab dengan error." : j.version === "3.3" ? "Apps Script tersambung, versi 3.3 (terbaru)." : "Tersambung, tetapi masih versi " + j.version + ". Deploy New version."; }).catch(() => { document.querySelector("#r").textContent = "Tidak tersambung. Cek URL /exec dan akses deploy harus Anyone."; });</script>
-<script type="module" src="js/auth.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Cek Sistem · WARZONE RIVALS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#140a24 radial-gradient(#ffffff12 1.5px,transparent 1.6px) 0 0/14px 14px;color:#f6f0ff;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}h1{font:900 2rem Impact,sans-serif;color:#ffd93d;text-shadow:3px 3px 0 #000;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats div,.bar,details{border:3px solid #000;border-radius:8px;background:#221236}
+.stats div{padding:8px 2px;font-size:.75rem;text-align:center}.stats b{display:block;font-size:1.6rem}
+.bar{height:16px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;background:#35d07f;transition:width .3s}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools>*{font:inherit;padding:10px;border:3px solid #000;border-radius:8px}.tools input{flex:1;min-width:160px}button{background:#ff2e7e;color:#fff;font-weight:700;cursor:pointer}
+details{margin-top:12px}summary{padding:12px;font-weight:800;cursor:pointer}
+.row{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #ffffff1c}.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;color:#bbaed0}
+.tag{font-weight:800;font-size:.75rem}.ok{color:#35d07f}.warn{color:#ffd93d}.fail{color:#ff5c6c}.wait{color:#9d8fb5}
+</style></head><body><main>
+<h1>CEK SISTEM</h1><p id="time" aria-live="polite"></p>
+<div class="stats"><div class="ok"><b id="nok">0</b>Lolos</div><div class="warn"><b id="nwarn">0</b>Perhatian</div><div class="fail"><b id="nfail">0</b>Gagal</div><div><b id="nall">0</b>Total</div></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="tools"><input id="q" type="search" placeholder="Cari pemeriksaan" aria-label="Cari"><select id="f" aria-label="Saring"><option value="">Semua status</option><option value="fail">Gagal</option><option value="warn">Perhatian</option><option value="ok">Lolos</option></select><button id="run">Cek ulang</button><button id="copy">Salin laporan</button></div>
+<div id="out"></div>
+</main>
+<script src="js/config.js"></script>
+<script>
+(() => {
+const J = window.JB || {}, F = J.FIREBASE || {}, $ = s => document.querySelector(s);
+const PAGES = "index teams bracket jadwal hasil info panduan poster rulebook dashboard admin tambah cek 404".split(" ");
+const FILES = "css/style.css js/config.js js/auth.js js/app.js js/common.js js/icons.js js/particles.js js/admin.js js/bracket.js js/dash.js js/jadwal.js js/teams.js sw.js robots.txt sitemap.xml img/logo.svg img/favicon.svg img/og.svg img/comic-bg.svg img/icon-192.png img/icon-512.png".split(" ");
+let checks = [], busy = false, last = 0;
+const add = (group, name, fn) => checks.push({ group, name, fn, s: "wait", d: "Menunggu" });
+const res = (s, d) => ({ s, d }), yes = (c, d, bad = "fail") => res(c ? "ok" : bad, d);
+const timed = async (url, opt = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), a = performance.now(); try { const r = await fetch(url, { cache: "no-store", signal: c.signal, ...opt }); const text = await r.text(); return { r, text, ms: Math.round(performance.now() - a) }; } finally { clearTimeout(t); } };
+
+function build() {
+  checks = []; const memo = {}, get = u => memo[u] || (memo[u] = timed(u));
+
+  const api = () => memo.api || (memo.api = timed(J.API_URL).then(x => ({ ...x, j: JSON.parse(x.text) })));
+  add("Apps Script", "URL /exec terisi", () => yes(/^https:\/\/script\.google\.com\/.+\/exec$/.test(J.API_URL), J.API_URL || "kosong"));
+  add("Apps Script", "Server menjawab", async () => { const x = await api(); return yes(x.r.ok && x.j.ok, "HTTP " + x.r.status); });
+  add("Apps Script", "Versi terbaru (3.3)", async () => { const v = (await api()).j.version; return yes(v === "3.3", "Versi aktif: " + v + (v === "3.3" ? "" : ". Deploy New version")); });
+  add("Apps Script", "Waktu respons", async () => { const x = await api(); return yes(x.ms < 4000, x.ms + " ms", "warn"); });
+
+  const cfg = () => memo.cfg || (memo.cfg = timed("https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=" + F.apiKey).then(x => { if (!x.r.ok) throw new Error("HTTP " + x.r.status); return JSON.parse(x.text); }));
+  add("Firebase Login", "Kunci API diterima", async () => { await cfg(); return res("ok", "Project menjawab"); });
+  [...new Set([location.hostname, "reza-permana.my.id", "www.reza-permana.my.id", "jb-tokies-tournament.netlify.app"])].forEach(h =>
+    add("Firebase Login", "Domain diizinkan: " + h, async () => { const ok = ((await cfg()).authorizedDomains || []).includes(h); return yes(ok, ok ? "Terdaftar" : "Tambahkan di Authorized domains"); }));
+
+  const fs = c => timed("https://firestore.googleapis.com/v1/projects/" + F.projectId + "/databases/(default)/documents/" + c + "?pageSize=1&key=" + F.apiKey);
+  ["matches", "announcements", "settings", "public"].forEach(c => add("Database", "Data publik terbaca: " + c, async () => { const x = await fs(c); return yes(x.r.ok, "HTTP " + x.r.status + ", " + x.ms + " ms"); }));
+  ["teams", "admins", "claims", "audit", "admin_notes"].forEach(c => add("Keamanan", "Data tertutup untuk umum: " + c, async () => { const x = await fs(c); return x.r.status === 403 ? res("ok", "Ditolak (403)") : x.r.ok ? res("fail", "Bisa dibaca tanpa login! Periksa firestore.rules") : res("warn", "HTTP " + x.r.status); }));
+
+  ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"].forEach(k => add("Pengaturan", "Firebase " + k, () => yes(!!F[k], F[k] ? "Terisi" : "Kosong")));
+  ["NAME", "ORG", "GAME", "MODE", "DESC", "SLOTS", "PRIZE", "FEE", "FORMAT", "TIMEZONE", "REG_OPEN", "REG_CLOSE", "START", "FINAL"].forEach(k => add("Pengaturan", k, () => yes(!!J[k], String(J[k] || "Kosong"))));
+  ["PRIZES", "TIMELINE", "ROUNDS", "FAQ"].forEach(k => add("Pengaturan", "Daftar " + k, () => yes((J[k] || []).length > 0, (J[k] || []).length + " isi")));
+  add("Jadwal", "Pendaftaran masih terbuka", () => { const n = new Date(J.REG_CLOSE_ISO) - Date.now(); return yes(n > 0, n > 0 ? "Sisa " + Math.floor(n / 864e5) + " hari " + Math.floor(n / 36e5 % 24) + " jam" : "Sudah lewat", "warn"); });
+  add("Jadwal", "Tanding setelah pendaftaran tutup", () => yes(new Date(J.START_ISO) > new Date(J.REG_CLOSE_ISO), J.START + " setelah " + J.REG_CLOSE));
+  ["EMAIL", "WA_URL", "DISCORD_URL", "INSTAGRAM_URL", "YOUTUBE_URL", "TIKTOK_URL", "STREAM_URL", "RULEBOOK_URL"].forEach(k => add("Kontak dan tautan", k, () => yes(!!J[k], J[k] || "Belum diisi", "warn")));
+
+  PAGES.forEach(p => {
+    const g = "Halaman " + p, url = p + ".html", doc = async () => new DOMParser().parseFromString((await get(url)).text, "text/html");
+    add(g, "Bisa dibuka", async () => { const x = await get(url); return yes(x.r.ok, "HTTP " + x.r.status); });
+    add(g, "Kecepatan", async () => { const x = await get(url); return yes(x.ms < 2500, x.ms + " ms", "warn"); });
+    add(g, "Judul", async () => { const t = (await doc()).title; return yes(!!t, t || "Tanpa judul"); });
+    add(g, "Siap layar HP", async () => yes(!!(await doc()).querySelector('meta[name="viewport"]'), "Meta viewport"));
+    add(g, "Bahasa halaman", async () => { const l = (await doc()).documentElement.lang; return yes(!!l, l || "Belum diatur", "warn"); });
+    add(g, "Berkas dan tautan lokal", async () => { const refs = [...new Set([...(await doc()).querySelectorAll("script[src],link[href],img[src],a[href]")].map(e => e.getAttribute("src") || e.getAttribute("href")).filter(u => u && !/^([a-z]+:|\/\/|#)/i.test(u)).map(u => u.split(/[#?]/)[0]).filter(Boolean))];
+      const bad = (await Promise.all(refs.map(async u => (await get(u)).r.ok ? "" : u))).filter(Boolean); return yes(!bad.length, bad.length ? "Rusak: " + bad.join(", ") : refs.length + " berkas ada"); });
+  });
+  FILES.forEach(f => add("Berkas", f, async () => { const x = await get(f); return yes(x.r.ok && x.text.length > 0, "HTTP " + x.r.status + ", " + (x.text.length / 1024).toFixed(1) + " KB"); }));
+
+  const P = "Perangkat ini";
+  add(P, "Internet tersambung", () => yes(navigator.onLine, navigator.onLine ? "Online" : "Offline"));
+  add(P, "Koneksi aman (HTTPS)", () => yes(window.isSecureContext, location.protocol));
+  add(P, "Cookie aktif", () => yes(navigator.cookieEnabled, "Dibutuhkan untuk login"));
+  add(P, "Penyimpanan lokal", () => { localStorage.setItem("cek", "1"); localStorage.removeItem("cek"); return res("ok", "Berfungsi"); });
+  add(P, "Bukan browser dalam aplikasi", () => yes(!/Instagram|FBAN|FBAV|Line\/|; wv\)/.test(navigator.userAgent), "Login Google sering gagal di browser WhatsApp/Instagram", "warn"));
+  add(P, "Mendukung service worker", () => yes("serviceWorker" in navigator, "Untuk cache situs", "warn"));
+  add(P, "Mendukung poster (canvas)", () => yes(!!document.createElement("canvas").getContext("2d"), "Canvas 2D"));
+  add(P, "Mendukung baca gambar", () => yes("FileReader" in window, "Untuk upload"));
+  add(P, "Lebar halaman pas", () => yes(document.documentElement.scrollWidth <= innerWidth, innerWidth + " px", "warn"));
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const label = { ok: "LOLOS", warn: "PERHATIAN", fail: "GAGAL", wait: "…" };
+const closed = new Set();
+function draw() {
+  const q = $("#q").value.toLowerCase(), f = $("#f").value, groups = {};
+  for (const k of ["ok", "warn", "fail"]) $("#n" + k).textContent = checks.filter(c => c.s === k).length;
+  $("#nall").textContent = checks.length; $("#bar").style.width = checks.filter(c => c.s !== "wait").length / checks.length * 100 + "%";
+  checks.filter(c => (!f || c.s === f) && (c.group + " " + c.name).toLowerCase().includes(q)).forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+  $("#out").replaceChildren(...Object.entries(groups).map(([g, list]) => {
+    const d = el("details"); d.open = !closed.has(g); const s = el("summary", "", g + " (" + list.filter(c => c.s === "ok").length + "/" + list.length + ")");
+    s.onclick = () => closed[d.open ? "add" : "delete"](g); d.append(s, ...list.map(c => { const r = el("div", "row"), t = el("span", "", c.name); t.append(el("small", "", c.d)); r.append(t, el("b", "tag " + c.s, label[c.s])); return r; })); return d; }));
+}
+async function run() {
+  if (busy) return; busy = true; build(); draw();
+  let i = 0, n = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < checks.length) { const c = checks[i++]; try { Object.assign(c, await c.fn()); } catch (e) { Object.assign(c, res("fail", e.name === "AbortError" ? "Waktu habis" : e.message)); } if (++n % 8 === 0) draw(); } }));
+  draw(); busy = false; last = Date.now();
+}
+$("#q").oninput = draw; $("#f").onchange = draw; $("#run").onclick = run;
+$("#copy").onclick = async e => { const t = checks.filter(c => c.s !== "ok").map(c => label[c.s] + " | " + c.group + " | " + c.name + " | " + c.d).join("\n") || "Semua lolos"; try { await navigator.clipboard.writeText(t); e.target.textContent = "Tersalin"; } catch { prompt("Salin laporan:", t); } };
+setInterval(() => { if (!last || busy) return; const left = 60 - Math.floor((Date.now() - last) / 1000); $("#time").textContent = "Cek terakhir " + new Date(last).toLocaleTimeString("id-ID") + ". Cek ulang otomatis dalam " + Math.max(left, 0) + " detik."; if (left <= 0 && !document.hidden) run(); }, 1000);
+addEventListener("online", run); addEventListener("offline", run);
+run();
+})();
+</script></body></html>
