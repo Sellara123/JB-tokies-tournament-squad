@@ -48,7 +48,7 @@ window.JB = {
   STREAM_URL: "",                              // link siaran langsung (YouTube/TikTok/Twitch)
 
   // ---------- Sponsor: [nama, url gambar]. Kosongkan jika belum ada ----------
-  SPONSORS: [["bloodstrike","img/LOGO122.png"],[],[]],
+  SPONSORS: [["bloodstrike","img/LOGO122.png"],["netease","netis-removebg.png"],["sabada organizer","img/20260104_202807.png"]],
 
   NATIONS: { Indonesia: "id", Malaysia: "my", Singapura: "sg", Filipina: "ph", Thailand: "th", Vietnam: "vn", Bangladesh: "bd", "Sri Lanka": "lk", India: "in", Brunei: "bn", Lainnya: "" },
 
