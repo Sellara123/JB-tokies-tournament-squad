@@ -10,7 +10,7 @@
   let teams = [], matches = [], busy = false;
   const box = document.createElement("section");
   box.id = "tsync";
-  box.innerHTML = '<h2>Data turnamen</h2><p id="ts-st" role="status">Memuat…</p><select id="ts-m" aria-label="Pilih match"></select><div class="ts-row"><button id="ts-use">Tayangkan match</button><button id="ts-all">Isi 8 tim</button><button id="ts-re">Muat ulang</button></div><label class="ts-auto"><input type="checkbox" id="ts-auto"> Skor otomatis tiap 30 detik</label><a target="_blank" rel="noopener" href="' + E(W.WR_CONFIG.tournamentSite) + '/admin.html">Buka admin turnamen</a>';
+  box.innerHTML = '<h2>Data turnamen</h2><p id="ts-st" role="status">Memuat…</p><select id="ts-m" aria-label="Pilih match"></select><div class="ts-row"><button id="ts-use">Tayangkan match</button><button id="ts-all">Isi 8 tim</button><button id="ts-re">Muat ulang</button></div><label class="ts-auto"><input type="checkbox" id="ts-auto"> Skor otomatis tiap 30 detik</label><a target="_blank" href="scorebug.html">Buka overlay skor otomatis</a><a target="_blank" rel="noopener" href="' + E(W.WR_CONFIG.tournamentSite) + '/admin.html">Buka admin turnamen</a>';
   const $ = id => box.querySelector("#" + id), say = t => { $("ts-st").textContent = t; };
 
   function team(slot, name) {
