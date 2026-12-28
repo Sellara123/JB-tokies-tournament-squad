@@ -12,20 +12,20 @@ const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 const toast = (m, k) => UI && UI.toast(m, k);
 
 const AUTH_MSG = {
-  "auth/unauthorized-domain": "Domain situs ini belum ditambahkan di Firebase Console › Authentication › Settings › Authorized domains.",
-  "auth/operation-not-allowed": "Login Google belum diaktifkan di Firebase Console › Authentication › Sign-in method.",
+  "auth/unauthorized-domain": "Domain situs ini belum ditambahkan di Database › Authentication › Settings › Authorized domains.",
+  "auth/operation-not-allowed": "Login Google belum diaktifkan di Database › Authentication › Sign-in method.",
   "auth/network-request-failed": "Koneksi internet bermasalah. Coba lagi.",
   "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
 };
-const fsMsg = e => e && e.code === "permission-denied" ? "Akses ditolak oleh Firestore. Pastikan isi firestore.rules terbaru sudah di-Publish di Firebase Console." : e && e.code === "unavailable" ? "Server Firestore tidak terjangkau. Periksa koneksi internet." : (e && e.message) || "Terjadi kesalahan.";
+const fsMsg = e => e && e.code === "permission-denied" ? "Akses ditolak oleh Storage. Pastikan isi storage rules terbaru sudah di-Publish di Database." : e && e.code === "unavailable" ? "Server Storage tidak terjangkau. Periksa koneksi internet." : (e && e.message) || "Terjadi kesalahan.";
 
 // ---------- Panggilan ke Apps Script (email, upload gambar, salinan Sheets) ----------
 const apps = async b => {
-  if (!J.API_URL) return err("API_URL Apps Script belum diisi di js/config.js.");
+  if (!J.API_URL) return err("API_URL Google belum diisi di config.");
   try {
     const res = await fetch(J.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...b, idToken: await au.currentUser.getIdToken() }) });
     return await res.json();
-  } catch { return err("Server Apps Script tidak terjangkau. Periksa API_URL dan pastikan deploy diatur 'Anyone'."); }
+  } catch { return err("Server Google tidak terjangkau. Periksa API_URL dan pastikan deploy diatur 'Anyone'."); }
 };
 
 // ---------- Pemetaan data ----------
@@ -78,7 +78,7 @@ const A = {
   },
 
   async register(b) {
-    const u = U(); if (!u) return err("Masuk dengan Google dulu.");
+    const u = U(); if (!u) return err("Masuk dengan Google dulu Brooo.");
     if (b.website) return { ok: true, id: "OK", token: u.uid };           // honeypot bot
     const o = window.UI.state.set.regOpen; if (o === false || (o !== true && J.REG_CLOSE_ISO && Date.now() > new Date(J.REG_CLOSE_ISO).getTime())) return err("Pendaftaran sudah ditutup.");
     const own = (await teamsOf(u)).filter(t => t[1].owner === u.uid);
