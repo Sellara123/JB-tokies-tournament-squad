@@ -5,9 +5,9 @@
   // ====== UBAH BAGIAN INI ======
   const CONFIG = {
     video: "",          // contoh: "video/promo.mp4" (jika diisi, gambar diabaikan)
-    gambar: "",         // contoh: "img/poster.jpg"
-    judul: "MISI BARU!",
-    teks: "Ada event seru menunggumu di kota. Jangan sampai ketinggalan, bro!",
+    gambar: "img/file_00000000346c9211bb1abf93bf4fff5f.png",         // contoh: "img/poster.jpg"
+    judul: "LIHAT DULU DONG!",
+    teks: "Langsung Cair cuy",
     balon: "Yo! Cek ini!",
     delay: 600,         // muncul setelah (milidetik)
     sekaliSaja: false   // true = sekali per sesi browser
