@@ -4,10 +4,10 @@
   let now = "Siaran"; try { now = sessionStorage.getItem("wr_tab") || now; } catch (e) { }
   const nav = document.createElement("nav"); nav.id = "tabs";
   nav.innerHTML = Object.keys(TABS).map(k => '<button type="button" data-tab="' + k + '">' + k + "</button>").join("");
+  const card = document.getElementById("tsync");
   function apply() {
     const lay = document.querySelector("#app .lay"); if (!lay) return;
     if (!nav.isConnected) lay.before(nav);
-    const card = document.getElementById("tsync");
     if (card && !lay.contains(card)) { card.classList.add("s"); (lay.children[1] || lay).prepend(card); const f = document.getElementById("ts-fab"); if (f) f.remove(); }
     lay.querySelectorAll(".s").forEach(s => { const h = s.querySelector("h2"); if (!h || h.textContent.startsWith("Preview")) return; const tab = Object.keys(TABS).find(k => TABS[k].some(t => h.textContent.startsWith(t))) || "Atur"; s.hidden = tab !== now; });
     nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === now));
