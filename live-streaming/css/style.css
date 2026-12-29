@@ -102,3 +102,11 @@ button{border:2px solid #000;box-shadow:3px 3px 0 #000;transition:transform .08s
 #tsync{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:59;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;display:none;gap:10px;padding:16px;background:#1d1233;color:#fff;border:3px solid #000;border-radius:14px;box-shadow:8px 8px 0 #000a}
 #tsync.open{display:grid}#tsync h2,#tsync p{margin:0}#tsync select,#tsync button{width:100%;min-width:0;padding:10px;font:inherit}.ts-row{display:grid;gap:8px}#tsync a{color:#ffd23f}
 #tsync button,#tsync select{background:#2d1d4d;color:#fff;border:2px solid #000;border-radius:8px}#tsync #ts-use{background:#ff2d95}#tsync p,#tsync label{color:#e8defa}.ts-auto{display:flex;gap:8px;align-items:center}#tsync .ts-auto input{width:auto}header h1{text-shadow:2px 2px 0 #000}
+
+/* Tata letak v4 */
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:20;padding:8px 0;background:#140a24}
+#tabs button{font:400 1.15rem Bangers,Impact,sans-serif;letter-spacing:.06em;padding:10px 0;background:#2d1d4d;color:#fff;border:3px solid #000;border-radius:8px}
+#tabs button[aria-pressed="true"]{background:#ffd23f;color:#000}
+.s[hidden]{display:none!important}.stk{position:static!important;background:transparent!important}
+.lay #tsync{display:grid;position:static;width:auto;max-height:none;margin-bottom:14px}
+@media(min-width:900px){.lay{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.lay>.stk{position:sticky!important;top:70px}}
