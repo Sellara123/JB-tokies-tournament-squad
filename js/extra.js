@@ -114,13 +114,11 @@ doc_("Tanda terima pendaftaran", () => T().map(t => `<h2>${E(t.team)}</h2><p>Kap
 const msg = (n, fn) => add("Teks grup", n, () => text(n, fn()));
 msg("Jadwal hari ini", () => left().filter(m => String(m.time).startsWith(today())).map(mline));
 msg("Jadwal besok", () => left().filter(m => String(m.time).startsWith(today(1))).map(mline));
-msg("Match sedang live", () => M().filter(m => m.status === "Live").map(mline));
 msg("Lima match berikutnya", () => left().filter(m => m.time).sort((a, b) => String(a.time).localeCompare(b.time)).slice(0, 5).map(mline));
 msg("Lima hasil terakhir", () => done().slice(-5).map(rline));
 msg("Tim belum diverifikasi", () => T().filter(t => t.status === "Pending").map(t => t.team));
 msg("Ajakan daftar", () => [`*${NAME}*`, `Sisa ${Math.max(0, SLOTS - conf().length)} slot. Daftar di ${location.origin}`]);
 msg("Aturan check-in", () => [`*${NAME}*`, "Hadir 15 menit sebelum match.", "Kapten balas HADIR di grup."]);
-msg("Tim lolos verifikasi", () => conf().map((t, i) => `${i + 1}. ${t.team}`));
 msg("Mention kapten", () => conf().map(t => `${t.captain} (${t.team})`));
 
 /* ---------- CSV tambahan ---------- */
@@ -166,10 +164,10 @@ function mount() {
   box = document.createElement("section"); box.className = "wrap"; box.id = "xt";
   const groups = [...new Set(F.map(f => f.g))];
   box.innerHTML = `<style>#xt{margin:30px auto}#xt input[type=search],#xt textarea{width:100%;padding:10px}#xt .g{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}#xt summary{padding:12px 0;font-weight:700;cursor:pointer}</style>
-  <h2>Backup dan alat tambahan (${F.length} fitur)</h2><input type="search" placeholder="Cari fitur" aria-label="Cari fitur">
+  <h2>Backup dan cetak</h2><input type="search" placeholder="Cari fitur" aria-label="Cari fitur">
   ${groups.map(g => `<details><summary>${g}</summary><div class="g">${F.map((f, i) => f.g === g ? `<button type="button" class="btn ghost sm" data-x="${i}">${E(f.n)}</button>` : "").join("")}</div></details>`).join("")}
   <textarea rows="10" readonly aria-label="Hasil" placeholder="Hasil tampil di sini"></textarea><input type="file" id="xt-file" accept=".json" hidden>`;
-  document.body.appendChild(box); out = box.querySelector("textarea");
+  document.getElementById("alat").appendChild(box); out = box.querySelector("textarea");
   box.addEventListener("click", async e => { const b = e.target.closest("[data-x]"); if (b) try { await F[b.dataset.x].fn(); } catch (x) { show("Gagal", [x.message]); } });
   box.querySelector("[type=search]").oninput = e => { const q = e.target.value.toLowerCase(); box.querySelectorAll("[data-x]").forEach(b => b.hidden = !b.textContent.toLowerCase().includes(q)); box.querySelectorAll("details").forEach(d => d.open = !!q && !!d.querySelector("[data-x]:not([hidden])")); };
   box.querySelector("#xt-file").onchange = async e => {

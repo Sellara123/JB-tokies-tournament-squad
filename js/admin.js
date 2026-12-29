@@ -5,7 +5,7 @@ let D = null, N = {}, AU = null, tab = "ov", q = "", sf = "all", nf = "", sel = 
 
 Auth.init(u => {
   $("#gate").hidden = !!u;
-  if (!u) { app.innerHTML = ""; $("#hd").innerHTML = ""; return Auth.btn($("#gbtn")); }
+  if (!u) { $("#alat").hidden = true; app.innerHTML = ""; $("#hd").innerHTML = ""; return Auth.btn($("#gbtn")); }
   $("#hd").innerHTML = `<span>${esc(u.name)}</span> <button class="btn ghost sm" id="lo">${ic("logout")} Keluar</button>`; $("#lo").onclick = () => Auth.out(); load();
 });
 
@@ -39,6 +39,7 @@ function render() {
 }
 async function pane() {
   const p = $("#pane"); if (!p) return;
+  $("#alat").hidden = tab !== "tools";
   if (tab === "audit") { p.innerHTML = U.skeleton(3); const r = await Auth.call({ action: "auditList" }); AU = r.ok ? r.rows : []; }
   p.innerHTML = ({ ov, teams, matches, ann, set, bc, audit, tools })[tab]();
   if (tab === "ov") charts();
@@ -120,7 +121,7 @@ function set() {
 const bc = () => `<form id="bf" class="panel" style="gap:12px"><label class="f">Penerima<select name="group"><option value="confirmed">Kapten tim Confirmed</option><option value="pending">Kapten tim Pending</option><option value="rejected">Kapten tim Rejected</option><option value="all">Semua kapten</option></select></label><label class="f">Subjek<input name="subject" required maxlength="120"></label><label class="f">Isi pesan<textarea name="body" rows="6" required maxlength="3000"></textarea></label><div><button class="btn sm" type="submit">${ic("mail")} Kirim email</button> <span style="color:var(--mute)">Kuota email Google gratis 100 per hari. Pengiriman tercatat di sheet Log.</span></div></form>`;
 const audit = () => `<div class="tb"><table><tr><th>Waktu</th><th>Admin</th><th>Aksi</th><th>Target</th><th>Detail</th></tr>${(AU || []).map(a => `<tr><td>${a.t ? new Date(a.t).toLocaleString("id-ID") : ""}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("") || '<tr><td colspan="5">Belum ada catatan.</td></tr>'}</table></div>`;
 const tools = () => `<div class="two"><div class="panel"><h3>Sinkron ke Google Sheets</h3><p style="color:var(--mute)">Data tim, pemain, dan match otomatis masuk Sheets setiap ada perubahan. Tombol ini membangun ulang seluruh spreadsheet dari Firestore.</p><button class="btn sm" id="bkp">${ic("sheet")} Sinkron penuh sekarang</button></div>
-  <div class="panel"><h3>Ekspor dan cetak</h3><p style="color:var(--mute)">Jaga kerahasiaan file ekspor, berisi kontak peserta.</p><button class="btn ghost sm" id="csv">${ic("download")} CSV tim</button> <button class="btn ghost sm" id="json">${ic("download")} JSON lengkap</button> <button class="btn ghost sm" id="prt">${ic("list")} Cetak daftar tim</button></div></div>
+  <div class="panel"><h3>Ekspor dan cetak</h3><p style="color:var(--mute)">Jaga kerahasiaan file ekspor, berisi kontak peserta.</p><button class="btn ghost sm" id="csv">${ic("download")} CSV tim</button> <button class="btn ghost sm" id="prt">${ic("list")} Cetak daftar tim</button></div></div>
   <div class="panel" style="margin-top:20px"><h3>Pintasan keyboard</h3><p><span class="kbd">/</span> cari tim · <span class="kbd">1</span> sampai <span class="kbd">8</span> pindah tab · <span class="kbd">Esc</span> tutup dialog</p></div>
   <div class="panel" style="margin-top:20px"><h3>Checklist hari H</h3><ul class="check"><li>${ic("check-c")}Semua tim Pending sudah diputuskan beserta catatan.</li><li>${ic("check-c")}Bracket dibuat setelah pendaftaran ditutup dan kuota final.</li><li>${ic("check-c")}Jadwal tiap match diisi agar tampil di Jadwal dan kalender peserta.</li><li>${ic("check-c")}Tandai Live saat mulai, isi skor, lalu Selesai agar pemenang naik otomatis.</li><li>${ic("check-c")}Kirim pengumuman tersemat untuk perubahan jadwal.</li></ul></div>`;
 

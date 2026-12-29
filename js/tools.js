@@ -30,12 +30,11 @@ async function restore(f) {
   for (const c of COLS) { let ok = 0, no = 0; for (const { _id, ...d } of j.data[c] || []) try { await setDoc(doc(db, c, _id), d); ok++; } catch { no++; } log.push(c + ": " + ok + " dipulihkan" + (no ? ", " + no + " dilewati" : "")); }
   await load(); show("Hasil pemulihan", log);
 }
-add("Backup", "Export backup lengkap", backup);
-add("Backup", "Import / pulihkan backup", () => box.querySelector("#tl-file").click());
+add("Backup", "Pulihkan backup (timpa data)", () => box.querySelector("#tl-file").click());
 
 // ---------- Unduh CSV ----------
 const teamCsv = (name, f) => add("Unduh", "CSV " + name, () => csv(name.replace(/ /g, "-"), ["Tim", "Tag", "Negara", "Kota", "Kapten", "WhatsApp", "Email", "Status"], T.filter(f).map(t => [t.team, t.tag, t.nation, t.city, t.captain, t.phone, t.email, t.status])));
-teamCsv("semua tim", () => true); teamCsv("tim Confirmed", t => t.status === "Confirmed"); teamCsv("tim Pending", t => t.status === "Pending"); teamCsv("tim Rejected", t => t.status === "Rejected");
+teamCsv("tim Confirmed", t => t.status === "Confirmed"); teamCsv("tim Pending", t => t.status === "Pending"); teamCsv("tim Rejected", t => t.status === "Rejected");
 const players = () => T.flatMap(t => (t.players || []).map((p, i) => [t.team, i + 1, p.name, p.id, i > 3 ? "Cadangan" : "Inti"]));
 add("Unduh", "CSV semua pemain", () => csv("pemain", ["Tim", "No", "Nama", "ID game", "Peran"], players()));
 const matchCsv = (name, f) => add("Unduh", "CSV " + name, () => csv(name.replace(/ /g, "-"), ["Match", "Tim A", "Skor A", "Skor B", "Tim B", "Status", "Waktu"], M.filter(f).map(m => [m._id, m.teamA, m.scoreA, m.scoreB, m.teamB, m.status, m.time])));
@@ -119,10 +118,10 @@ function mount() {
   box = document.createElement("section"); box.className = "wrap"; box.id = "tools";
   const groups = [...new Set(F.map(f => f.g))];
   box.innerHTML = `<style>#tools{margin:30px auto}#tools select,#tools input,#tools textarea{width:100%;padding:10px;min-width:0}#tools .g{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}#tl-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}#tools summary{padding:12px 0;font-weight:700;cursor:pointer}</style>
-  <h2>Pusat alat (${F.length} fitur)</h2><p><a class="btn gold" href="#tools" data-live>Buka live streaming</a></p><label>Tim terpilih<select id="tl-team"></select></label><details><summary>Edit lengkap tim terpilih</summary><form id="tl-edit"></form></details>
+  <h2>Alat tim</h2><p><a class="btn gold" href="#tools" data-live>Buka live streaming</a></p><label>Tim terpilih<select id="tl-team"></select></label><details><summary>Edit lengkap tim terpilih</summary><form id="tl-edit"></form></details>
   ${groups.map(g => `<details><summary>${g}</summary><div class="g">${F.map((f, i) => f.g === g ? `<button type="button" class="btn ghost sm" data-i="${i}">${E(f.n)}</button>` : "").join("")}</div></details>`).join("")}
   <textarea id="tl-out" rows="10" readonly aria-label="Hasil" placeholder="Hasil tampil di sini"></textarea><input type="file" id="tl-file" accept=".json" hidden>`;
-  document.body.appendChild(box); out = box.querySelector("#tl-out");
+  document.getElementById("alat").appendChild(box); out = box.querySelector("#tl-out");
   box.addEventListener("click", async e => { if (e.target.closest("[data-live]")) { e.preventDefault(); return live("index.html"); } const b = e.target.closest("[data-i]"); if (b) try { await F[b.dataset.i].fn(); } catch (x) { show("Gagal", [x.message]); } });
   box.querySelector("#tl-team").onchange = form; box.querySelector("#tl-edit").onsubmit = save;
   box.querySelector("#tl-file").onchange = async e => { try { await restore(e.target.files[0]); } catch (x) { show("Gagal memulihkan", [x.message]); } e.target.value = ""; };
