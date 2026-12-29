@@ -5,7 +5,7 @@
   // ====== UBAH BAGIAN INI ======
   const CONFIG = {
     video: "",          // contoh: "video/promo.mp4" (jika diisi, gambar diabaikan)
-    gambar: "img/file_00000000346c9211bb1abf93bf4fff5f.png",         // contoh: "img/poster.jpg"
+    gambar: "https://jb-tokies-tournament.netlify.app/img/file_00000000346c9211bb1abf93bf4fff5f.png",         // contoh: "img/poster.jpg"
     judul: "LIHAT DULU DONG!",
     teks: "Langsung Cair cuy",
     balon: "Yo! Cek ini!",
