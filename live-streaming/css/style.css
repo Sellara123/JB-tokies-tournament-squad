@@ -110,3 +110,6 @@ button{border:2px solid #000;box-shadow:3px 3px 0 #000;transition:transform .08s
 .s[hidden]{display:none!important}.stk{position:static!important;background:transparent!important}
 .lay #tsync{display:grid;position:static;width:auto;max-height:none;margin-bottom:14px}
 @media(min-width:900px){.lay{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.lay>.stk{position:sticky!important;top:70px}}
+
+.ts-score{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ts-score div{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;min-width:0}.ts-score b,.ts-score span{grid-column:1/-1;overflow-wrap:anywhere}.ts-score span{font:3rem Bangers,Impact,sans-serif;color:#ffd23f}
+#ts-list{max-height:320px;overflow:auto}#ts-list summary{padding:10px;border-bottom:1px solid #ffffff22;cursor:pointer}.ts-file{display:grid;gap:4px}#tsync input{max-width:100%;min-width:0}#tsync input[type=search]{padding:10px}
