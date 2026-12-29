@@ -7,7 +7,7 @@ W.SC=["start","brb","vs","match","map","result","table","mvp","open","end"];
 W.SN={start:"Starting Soon",brb:"BRB",vs:"Squad VS",match:"Match HUD",map:"Map",result:"Hasil",table:"Klasemen",mvp:"MVP",open:"Opening 60 dtk",end:"Outro"};
 W.DS={poster:"Poster 1080×1350",story:"Jadwal Story 1080×1920",banner:"Banner 1500×500",thumb:"Thumbnail 1280×720",bracket:"Bracket 1920×1080",prize:"Prize Pool 1920×1080"};
 var AR=W.AR={poster:4/5,story:9/16,banner:3,thumb:16/9,bracket:16/9,prize:16/9};
-var NAMES=["Los Vandals","Neon Cartel","Vice Wolves","Downtown Ghosts","Rooftop Kings","Dock Sharks","Red Sirens","Night Raiders"];
+var NAMES=[1,2,3,4,5,6,7,8].map(function(i){return"Tim "+i});
 var D=W.D={ev:"Warzone Rivals",sub:"Squad Tournament 4v4 · #1",date:"Sabtu, 19.00 WIB",p1:"Rp 5.000.000",p2:"Rp 2.500.000",p3:"Rp 1.000.000",theme:"hero",scene:"start",a:0,b:1,sa:0,sb:0,rd:1,mr:5,map:"Downtown",cd:600,end:0,pop:null,opn:0,mus:{on:0,tr:0,vol:50},mv:[0,0],log:[],tx:{},ts:0,T:NAMES.map(function(n){return{n:n,pt:0,p:[1,2,3,4].map(function(i){return{n:"Player "+i}})}})};
 var IMG=W.IMG={};W.IMGV=0;
 function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}W.E=E;
@@ -22,7 +22,7 @@ function applyState(s){if(s&&typeof s=="object")W.D=D=mg(D,s)}W.applyState=apply
 var CFG=W.WR_CONFIG||{},FBC=CFG.firebase||{};
 var FB=!!(FBC.apiKey&&String(FBC.apiKey).indexOf("PASTE")<0&&W.firebase);
 var CFGSET=!!(FBC.apiKey&&String(FBC.apiKey).indexOf("PASTE")<0);
-var Store=W.Store={mode:FB?"firebase":"local",user:null,ready:false,err:"",cb:function(){},wrote:0,
+var Store=W.Store={mode:FB?"firebase":"off",user:null,ready:false,err:"",cb:function(){},wrote:0,
  init:function(cb){this.cb=cb||function(){};var S=this;
   if(CFGSET&&!W.firebase){S.err="Firebase SDK gagal dimuat (cek koneksi internet). Memakai mode lokal."}
   if(FB){try{
@@ -30,20 +30,16 @@ var Store=W.Store={mode:FB?"firebase":"local",user:null,ready:false,err:"",cb:fu
     W.firebase.auth().onAuthStateChanged(function(u){S.user=u;if(u)S.err="";S.cb("auth")});
     db.ref("state").on("value",function(sn){var v=sn.val();if(v&&((v.ts||0)>(D.ts||0)||!S.ready))applyState(v);S.ready=true;S.cb("state")},function(e){S.err="Database: "+e.message;S.cb("err")});
     db.ref("img").on("value",function(sn){var v=sn.val()||{};for(var k in IMG)delete IMG[k];for(var k2 in v)IMG[k2]=v[k2];W.IMGV++;S.cb("img")},function(e){S.err="Gambar: "+e.message;S.cb("err")});
-   }catch(e){S.err="Firebase: "+e.message;S.mode="local";FB=false;S.initLocal()}}
+   }catch(e){S.err="Firebase: "+e.message;S.mode="off";FB=false;S.initLocal()}}
   else S.initLocal()},
- initLocal:function(){var S=this,LK="wr_state_v3",LI="wr_img_v3",raw="",ri="";
-  function rd(){var a=null,b=null;try{a=localStorage.getItem(LK);b=localStorage.getItem(LI)}catch(e){}
-   if(a!==raw){raw=a;if(a)try{var v=JSON.parse(a);if((v.ts||0)>(D.ts||0)||!S.ready)applyState(v)}catch(e){}S.cb("state")}
-   if(b!==ri){ri=b;if(b)try{var m=JSON.parse(b);for(var k in IMG)delete IMG[k];for(var k2 in m)IMG[k2]=m[k2];W.IMGV++}catch(e){}S.cb("img")}}
-  S.local={LK:LK,LI:LI};rd();S.ready=true;S.cb("state");setInterval(rd,400);
-  if(W.BroadcastChannel){S.bc=new BroadcastChannel("wr");S.bc.onmessage=rd}},
- can:function(){return this.mode=="local"||!!this.user},
+ initLocal:function(){var S=this;S.mode="off";S.err=S.err||"Firebase tidak tersambung. Cek internet dan js/config.js.";
+  try{localStorage.removeItem("wr_state_v3");localStorage.removeItem("wr_img_v3")}catch(e){}S.ready=true;S.cb("state")},
+ can:function(){return !!this.user},
  save:function(){var S=this;D.ts=Date.now();clearTimeout(S.t);S.t=setTimeout(function(){
   var data=JSON.parse(JSON.stringify(D));
   if(S.mode=="firebase"){if(!S.user){S.cb("err");S.err="Login dulu untuk menyimpan";return}
    W.firebase.database().ref("state").set(data).then(function(){S.wrote=Date.now();S.err="";S.cb("saved")},function(e){S.err="Gagal simpan: "+e.message;S.cb("err")})}
-  else{try{localStorage.setItem(S.local.LK,JSON.stringify(data));S.wrote=Date.now();S.err="";if(S.bc)S.bc.postMessage(1);S.cb("saved")}catch(e){S.err="Penyimpanan lokal penuh";S.cb("err")}}},200)},
+  else if(S.mode=="local"){try{localStorage.setItem(S.local.LK,JSON.stringify(data));S.wrote=Date.now();S.err="";if(S.bc)S.bc.postMessage(1);S.cb("saved")}catch(e){S.err="Penyimpanan lokal penuh";S.cb("err")}}},200)},
  setImg:function(k,v,done){var S=this;
   if(S.mode=="firebase"){if(!S.user){S.err="Login dulu untuk mengunggah";S.cb("err");return}
    var r=W.firebase.database().ref("img/"+k);(v?r.set(v):r.remove()).then(function(){done&&done()},function(e){S.err="Gagal unggah: "+e.message;S.cb("err")})}

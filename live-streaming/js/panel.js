@@ -9,7 +9,7 @@ function wn(m){var w=$("wn");w.textContent=m;w.style.display="block";clearTimeou
 function fi(p,l,ty,x){var v=gt(p);return"<label>"+l+'</label><input data-p="'+p+'"'+(ty?' type="'+ty+'"':"")+(x?' data-x="'+x+'"':"")+' value="'+E(x?(+v||0)/x:(v==null?"":v))+'">'}
 function fl(k,l){return"<div class=pr><span class=m style='min-width:74px'>"+l+'</span><input type="file" accept="image/*" data-img="'+k+'" aria-label="'+E(l)+'"><button data-do="clr:'+k+'" title="Hapus gambar">×</button></div>'}
 function status(){var c=$("chip");if(!c)return;var S=Store,t,k="chip";
- if(S.err){t=S.err;k="chip er"}else if(S.mode=="firebase"){t=S.user?"Firebase · "+(S.user.email||"login")+" · tersambung":"Firebase · belum login";k=S.user?"chip ok":"chip er"}else{t="Mode lokal (belum pakai Firebase)";k="chip ok"}
+ if(S.err){t=S.err;k="chip er"}else if(S.mode=="firebase"){t=S.user?"Firebase · "+(S.user.email||"login")+" · tersambung":"Firebase · belum login";k=S.user?"chip ok":"chip er"}else{t="Firebase belum tersambung";k="chip ok"}
  c.textContent=t;c.className=k;var l=$("lgn");if(l)l.style.display=S.mode=="firebase"&&!S.user?"grid":"none";var o=$("lgo");if(o)o.style.display=S.mode=="firebase"&&S.user?"block":"none"}
 function sv(){Store.save()}
 function rs(f,mx,png,cb){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL(png?"image/png":"image/jpeg",.82))};i.onerror=function(){wn("File gambar tidak valid")};i.src=r.result};r.readAsDataURL(f)}
