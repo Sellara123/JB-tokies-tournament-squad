@@ -47,7 +47,7 @@ async function tick() {
       if (f.status === "Selesai" && f.winner) { $("win").textContent = f.winner + " MENANG!"; $("win").style.display = "block"; }
       hide = setTimeout(() => { $("wrap").classList.remove("on"); $("win").style.display = "none"; }, 20000); }
     $("err").style.display = "none";
-  } catch (e) { $("err").textContent = "Data turnamen tidak terbaca: " + e.message; $("err").style.display = "block"; }
+  } catch (e) { $("err").textContent = "Data turnamen tidak terbaca: " + e.message + ({ "HTTP 403": " (publish firestore.rules)", "HTTP 404": " (Firestore belum dibuat)", "HTTP 429": " (kuota harian habis)" }[e.message] || ""); $("err").style.display = "block"; }
   setTimeout(tick, 8000);
 }
 tick();
