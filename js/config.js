@@ -13,7 +13,7 @@ window.JB = {
     appId: "1:998590564637:web:ca35023b4202fc72ec79f4",
     measurementId: "G-6RPJ7V1QLC"
   },
-  API_URL: "https://script.google.com/macros/s/AKfycbx8c07jWs7PoWs9jstXLnWLNYgFSuxha7gQ-RVfojWhKOSrBeqZQTJ_7xuu6dvEhTpx/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycby9MUk_QsZhx6l2n8Jqw_dzgcqJ9FWRpvJAgjyjs-VfVlFMww3fFuNQXswIF78DjdQe/exec",
 
   // ---------- Identitas ----------
   NAME: "WARZONE RIVALS Squad Tournament #1",
