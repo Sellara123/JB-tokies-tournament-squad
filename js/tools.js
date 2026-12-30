@@ -13,7 +13,7 @@ const copy = async (title, lines) => { show(title, lines); try { await navigator
 const file = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
 const cell = v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
 const csv = (name, head, rows) => { file(name + ".csv", "\ufeff" + [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n"), "text/csv"); show("Diunduh " + name, rows.map(r => r.join(" | "))); };
-const sel = () => T.find(t => t._id === box.querySelector("#tl-team").value);
+const sel = () => T.find(t => t._id === document.querySelector("#tl-team").value);
 
 // ---------- Backup ----------
 const pack = (k, v) => v instanceof Timestamp ? { __ts: v.toMillis() } : v;
@@ -88,7 +88,7 @@ add("Undian", "Acak urutan tim", () => show("Urutan", T.filter(t => t.status ===
 // ---------- Edit penuh ----------
 const FIELDS = ["team", "tag", "nation", "city", "captain", "phone", "email", "discord", "note"];
 function form() {
-  const t = sel(), f = box.querySelector("#tl-edit"); if (!t) return void (f.innerHTML = "");
+  const t = sel(), f = document.querySelector("#tl-edit"); if (!t) return void (f.innerHTML = "");
   const inp = (n, v, l) => `<label>${l}<input name="${n}" value="${E(v)}"></label>`;
   f.innerHTML = FIELDS.map(k => inp(k, t[k], { team: "Nama tim", tag: "Tag", nation: "Negara", city: "Kota", captain: "Kapten", phone: "WhatsApp", email: "Email manager", discord: "Discord", note: "Catatan untuk tim" }[k])).join("")
     + `<label>Status<select name="status">${["Pending", "Confirmed", "Rejected"].map(s => `<option ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>`
@@ -107,12 +107,12 @@ async function save(e) {
   ids.filter(x => !was.includes(x)).forEach(x => b.set(doc(db, "claims", "g_" + x), { o: _id })); was.filter(x => !ids.includes(x)).forEach(x => b.delete(doc(db, "claims", "g_" + x)));
   if (d.status === "Confirmed") b.set(doc(db, "public", _id), { team: d.team, tag: d.tag, nation: d.nation || "", logo: d.logo || "", players: d.players.map((p, i) => ({ name: p.name, photo: p.photo, sub: i > 3 })) }); else b.delete(doc(db, "public", _id));
   if (d.team !== old.team) M.forEach(m => { const c = {}; ["teamA", "teamB", "winner"].forEach(k => m[k] === old.team && (c[k] = d.team)); if (Object.keys(c).length) b.update(doc(db, "matches", m._id), c); });
-  try { await b.commit(); await load(); box.querySelector("#tl-team").value = _id; form(); show("Tersimpan", [d.team]); } catch (x) { show("Gagal menyimpan", [x.message]); }
+  try { await b.commit(); await load(); document.querySelector("#tl-team").value = _id; form(); show("Tersimpan", [d.team]); } catch (x) { show("Gagal menyimpan", [x.message]); }
 }
 
 async function load() {
   [T, M] = await Promise.all([read("teams"), read("matches")]); T.sort((a, b) => String(a.team).localeCompare(b.team));
-  const s = box.querySelector("#tl-team"), keep = s.value; s.innerHTML = '<option value="">Pilih tim</option>' + T.map(t => `<option value="${E(t._id)}">${E(t.team)} (${E(t.status)})</option>`).join(""); s.value = keep;
+  const s = document.querySelector("#tl-team"), keep = s.value; s.innerHTML = '<option value="">Pilih tim</option>' + T.map(t => `<option value="${E(t._id)}">${E(t.team)} (${E(t.status)})</option>`).join(""); s.value = keep;
 }
 function mount() {
   box = document.createElement("section"); box.className = "wrap"; box.id = "tools";
@@ -122,8 +122,8 @@ function mount() {
   ${groups.map(g => `<details><summary>${g}</summary><div class="g">${F.map((f, i) => f.g === g ? `<button type="button" class="btn ghost sm" data-i="${i}">${E(f.n)}</button>` : "").join("")}</div></details>`).join("")}
   <textarea id="tl-out" rows="10" readonly aria-label="Hasil" placeholder="Hasil tampil di sini"></textarea><input type="file" id="tl-file" accept=".json" hidden>`;
   document.getElementById("alat").appendChild(box); out = box.querySelector("#tl-out");
-  box.addEventListener("click", async e => { if (e.target.closest("[data-live]")) { e.preventDefault(); return live("index.html"); } const b = e.target.closest("[data-i]"); if (b) try { await F[b.dataset.i].fn(); } catch (x) { show("Gagal", [x.message]); } });
-  box.querySelector("#tl-team").onchange = form; box.querySelector("#tl-edit").onsubmit = save;
+  document.getElementById("alat").addEventListener("click", async e => { if (e.target.closest("[data-live]")) { e.preventDefault(); return live("index.html"); } const b = e.target.closest("[data-i]"); if (b) try { await F[b.dataset.i].fn(); } catch (x) { show("Gagal", [x.message]); } });
+  document.querySelector("#tl-team").onchange = form; document.querySelector("#tl-edit").onsubmit = save;
   box.querySelector("#tl-file").onchange = async e => { try { await restore(e.target.files[0]); } catch (x) { show("Gagal memulihkan", [x.message]); } e.target.value = ""; };
 }
 // Tampil hanya setelah data admin bisa dibaca

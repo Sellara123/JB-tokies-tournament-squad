@@ -116,7 +116,7 @@ msg("Jadwal hari ini", () => left().filter(m => String(m.time).startsWith(today(
 msg("Jadwal besok", () => left().filter(m => String(m.time).startsWith(today(1))).map(mline));
 msg("Lima match berikutnya", () => left().filter(m => m.time).sort((a, b) => String(a.time).localeCompare(b.time)).slice(0, 5).map(mline));
 msg("Lima hasil terakhir", () => done().slice(-5).map(rline));
-msg("Tim belum diverifikasi", () => T().filter(t => t.status === "Pending").map(t => t.team));
+0 && msg("Tim belum diverifikasi", () => T().filter(t => t.status === "Pending").map(t => t.team));
 msg("Ajakan daftar", () => [`*${NAME}*`, `Sisa ${Math.max(0, SLOTS - conf().length)} slot. Daftar di ${location.origin}`]);
 msg("Aturan check-in", () => [`*${NAME}*`, "Hadir 15 menit sebelum match.", "Kapten balas HADIR di grup."]);
 msg("Mention kapten", () => conf().map(t => `${t.captain} (${t.team})`));
@@ -168,7 +168,7 @@ function mount() {
   ${groups.map(g => `<details><summary>${g}</summary><div class="g">${F.map((f, i) => f.g === g ? `<button type="button" class="btn ghost sm" data-x="${i}">${E(f.n)}</button>` : "").join("")}</div></details>`).join("")}
   <textarea rows="10" readonly aria-label="Hasil" placeholder="Hasil tampil di sini"></textarea><input type="file" id="xt-file" accept=".json" hidden>`;
   document.getElementById("alat").appendChild(box); out = box.querySelector("textarea");
-  box.addEventListener("click", async e => { const b = e.target.closest("[data-x]"); if (b) try { await F[b.dataset.x].fn(); } catch (x) { show("Gagal", [x.message]); } });
+  document.getElementById("alat").addEventListener("click", async e => { const b = e.target.closest("[data-x]"); if (b) try { await F[b.dataset.x].fn(); } catch (x) { show("Gagal", [x.message]); } });
   box.querySelector("[type=search]").oninput = e => { const q = e.target.value.toLowerCase(); box.querySelectorAll("[data-x]").forEach(b => b.hidden = !b.textContent.toLowerCase().includes(q)); box.querySelectorAll("details").forEach(d => d.open = !!q && !!d.querySelector("[data-x]:not([hidden])")); };
   box.querySelector("#xt-file").onchange = async e => {
     try { const j = parse(await e.target.files[0].text()); if (j.app !== "warzone-rivals" || !j.data) throw new Error("Bukan file backup turnamen."); FILE = j; show("File terbaca, tanggal " + j.at, Object.entries(j.data).map(([c, l]) => `${c}: ${l.length}`)); }

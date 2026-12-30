@@ -15,7 +15,7 @@ async function load(U) {
   app.innerHTML = window.UI.skeleton(3);
   const m = await Auth.call({ action: "me" });
   if (!m.ok) return app.innerHTML = `<div class="empty">${ic("alert")}<span>${esc(m.error)}</span></div>`;
-  app.innerHTML = (m.isAdmin ? `<p><a class="btn gold" href="admin.html">${ic("shield")} Buka panel admin</a></p>` : "") + (m.teams.length > 1 ? `<p><label>Tim yang dikelola <select id="pick">${m.teams.map(t => `<option value="${esc(t.row)}" ${m.team && t.row === m.team._row ? "selected" : ""}>${esc(t.team)} (${esc(t.status)})</option>`).join("")}</select></label></p>` : "") + (m.team ? `<p><a class="btn ghost sm" href="index.html#daftar">Tambah tim (maks. 5)</a></p>` : "") + team(m.team, U, m.isOwner);
+  app.innerHTML = (m.isAdmin ? `<p><a class="btn gold" href="admin.html">${ic("shield")} Buka panel admin</a></p>` : "") + (m.teams.length > 1 ? `<p><label>Tim yang dikelola <select id="pick">${m.teams.map(t => `<option value="${esc(t.row)}" ${m.team && t.row === m.team._row ? "selected" : ""}>${esc(t.team)} (${esc(t.status)})</option>`).join("")}</select></label></p>` : "") + (m.team ? `<p><a class="btn ghost sm" href="daftar.html">Tambah tim (maks. 5)</a></p>` : "") + team(m.team, U, m.isOwner);
   const pk = $("#pick"); if (pk) pk.onchange = () => { try { localStorage.setItem("jb_team", pk.value); } catch { } location.reload(); };
   window.UI.reveal();
 }
@@ -37,7 +37,7 @@ function card() {                                       // kartu tim PNG tanpa g
 }
 function team(t, U, owner) {
   CUR = t; dirty = false;
-  if (!t) return `<div class="empty">${ic("users")}<span>Belum ada tim terhubung ke akun ini. <a href="index.html#daftar" style="color:var(--brass)">Daftarkan tim sekarang</a>. Jika Anda manager, pastikan kapten menambahkan email ${esc(U.email)}.</span></div>`;
+  if (!t) return `<div class="empty">${ic("users")}<span>Belum ada tim terhubung ke akun ini. <a href="daftar.html" style="color:var(--brass)">Daftarkan tim sekarang</a>. Jika Anda manager, pastikan kapten menambahkan email ${esc(U.email)}.</span></div>`;
   const lock = t.status === "Confirmed", bad = t.status === "Rejected";
   const pl = i => ({ n: t["p" + i + "Name"], id: t["p" + i + "Id"], ph: t["p" + i + "Photo"] });
   const core = [1, 2, 3, 4].every(i => pl(i).n && pl(i).id), photos = [1, 2, 3, 4].every(i => pl(i).ph);

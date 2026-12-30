@@ -39,15 +39,15 @@
   const L = [["index.html", "Beranda"], ["index.html#info", "Info"], ["teams.html", "Tim"], ["bracket.html", "Bracket"], ["jadwal.html", "Jadwal"], ["hasil.html", "Hasil"], ["info.html", "Info"], ["panduan.html", "Panduan"], ["poster.html", "Poster"], ["rulebook.html", "Rulebook"], ["dashboard.html", "Dashboard"]];
   const nav = `<div id="prog"></div><div class="noise"></div><canvas id="fx" aria-hidden="true"></canvas>
 <header class="nav" id="nav"><div class="wrap">
- <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="34" height="34"><span>WARZONE RIVALS<small>JB TOKIES #1</small></span></a>
+ <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="34" height="34"><span>WARZONE RIVALS<small>JB TOKIES #1</small></span></a>
  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false">${ic("menu")}</button>
- <nav class="links" aria-label="Navigasi utama">${L.map(([h, t]) => `<a href="${h}" class="${h === page ? "on" : ""}">${t}</a>`).join("")}<span id="navUser"></span><a class="btn sm" href="index.html#daftar">${ic("swords")} Daftar</a></nav>
+ <nav class="links" aria-label="Navigasi utama">${L.map(([h, t]) => `<a href="${h}" class="${h === page ? "on" : ""}">${t}</a>`).join("")}<span id="navUser"></span><a class="btn sm" href="daftar.html">${ic("swords")} Daftar</a></nav>
 </div></header>`;
   const social = [["INSTAGRAM_URL", "instagram", "Instagram"], ["YOUTUBE_URL", "youtube", "YouTube"], ["TIKTOK_URL", "tiktok", "TikTok"], ["DISCORD_URL", "discord", "Discord"], ["WA_URL", "whatsapp", "WhatsApp"]]
     .filter(([k]) => C[k]).map(([k, i, n]) => `<a href="${esc(C[k])}" target="_blank" rel="noopener" aria-label="${n}">${ic(i)}</a>`).join("");
   const foot = `<footer><div class="wrap"><div class="fg">
- <div><a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="34" height="34">${esc(C.ORG)}</a><p style="margin-top:12px;max-width:34ch">${esc(C.DESC)}</p><div class="soc">${social}${C.EMAIL ? `<a href="mailto:${esc(C.EMAIL)}" aria-label="Email">${ic("mail")}</a>` : ""}</div></div>
- <div><h4>Turnamen</h4><a href="index.html#info">Informasi</a><a href="index.html#hadiah">Hadiah</a><a href="index.html#jadwal">Jadwal</a><a href="index.html#daftar">Daftar tim</a></div>
+ <div><a class="brand" href="index.html"><img src="img/logo.png" alt="" width="34" height="34">${esc(C.ORG)}</a><p style="margin-top:12px;max-width:34ch">${esc(C.DESC)}</p><div class="soc">${social}${C.EMAIL ? `<a href="mailto:${esc(C.EMAIL)}" aria-label="Email">${ic("mail")}</a>` : ""}</div></div>
+ <div><h4>Turnamen</h4><a href="index.html#info">Informasi</a><a href="index.html#hadiah">Hadiah</a><a href="index.html#jadwal">Jadwal</a><a href="daftar.html">Daftar tim</a></div>
  <div><h4>Pantau</h4><a href="teams.html">Tim terverifikasi</a><a href="bracket.html">Bracket live</a><a href="jadwal.html">Jadwal match</a>${C.STREAM_URL ? `<a href="${esc(C.STREAM_URL)}" target="_blank" rel="noopener">Siaran langsung</a>` : ""}</div>
  <div><h4>Bantuan</h4><a href="rulebook.html">Rulebook</a><a href="index.html#faq">FAQ</a><a href="dashboard.html">Dashboard tim</a>${C.EMAIL ? `<a href="mailto:${esc(C.EMAIL)}">Hubungi panitia</a>` : ""}</div>
  </div><div class="soc" style="margin:0 0 16px"><button class="btn ghost sm" id="mot" type="button">${ic("bolt")} <span>Animasi: nyala</span></button><button class="btn ghost sm" id="inst" type="button" hidden>${ic("download")} Pasang aplikasi</button><button class="btn ghost sm" id="shr" type="button">${ic("link")} Bagikan situs</button></div><p style="margin:0">© 2026 ${esc(C.ORG)}. ${esc(C.NAME)} bukan afiliasi resmi dengan penerbit game.</p></div></footer>
@@ -130,7 +130,7 @@
   const seen = new Set();
   const notify = () => {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    st.matches.filter(m => m.status === "Live" && (window.UI.fav.has(m.teamA) || window.UI.fav.has(m.teamB))).forEach(m => { const k = m.round + "-" + m.match; if (seen.has(k)) return; seen.add(k); new Notification("LIVE: " + m.teamA + " vs " + m.teamB, { body: C.NAME + " · " + C.ORG, icon: "img/logo.svg" }); });
+    st.matches.filter(m => m.status === "Live" && (window.UI.fav.has(m.teamA) || window.UI.fav.has(m.teamB))).forEach(m => { const k = m.round + "-" + m.match; if (seen.has(k)) return; seen.add(k); new Notification("LIVE: " + m.teamA + " vs " + m.teamB, { body: C.NAME + " · " + C.ORG, icon: "img/logo.png" }); });
   };
   window.UI.askNotify = async () => { if (!("Notification" in window)) return toast("Browser tidak mendukung notifikasi.", "err"); const p = await Notification.requestPermission(); toast(p === "granted" ? "Notifikasi aktif untuk tim favorit." : "Notifikasi tidak diizinkan.", p === "granted" ? "ok" : "err"); };
 

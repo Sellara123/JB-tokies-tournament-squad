@@ -1,6 +1,6 @@
 // Panel admin: ringkasan + grafik, verifikasi massal, edit tim, catatan, match (WO, tukar, reset), pengumuman, pengaturan, broadcast, audit, ekspor.
 const C = window.JB, U = window.UI, { $, $$, esc, ic, toast, modal } = U, app = $("#app"), MS = ["Menunggu", "Live", "Selesai"];
-const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["audit", "Audit"], ["tools", "Alat"]];
+const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["ui", "Banner & Popup"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["audit", "Audit"], ["tools", "Alat"]];
 let D = null, N = {}, AU = null, tab = "ov", q = "", sf = "all", nf = "", sel = new Set();
 
 Auth.init(u => {
@@ -41,7 +41,7 @@ async function pane() {
   const p = $("#pane"); if (!p) return;
   $("#alat").hidden = tab !== "tools";
   if (tab === "audit") { p.innerHTML = U.skeleton(3); const r = await Auth.call({ action: "auditList" }); AU = r.ok ? r.rows : []; }
-  p.innerHTML = ({ ov, teams, matches, ann, set, bc, audit, tools })[tab]();
+  p.innerHTML = ({ ui: () => '<div id="bn"></div>', ov, teams, matches, ann, set, bc, audit, tools })[tab]();
   if (tab === "ov") charts();
 }
 
@@ -169,7 +169,7 @@ app.addEventListener("click", async e => {
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || !D) return;
   if (e.key === "/") { e.preventDefault(); tab = "teams"; render(); const i = $("#aq"); i && i.focus(); }
-  else if (/^[1-8]$/.test(e.key)) { tab = TABS[+e.key - 1][0]; render(); }
+  else if (/^[1-9]$/.test(e.key)) { tab = TABS[+e.key - 1][0]; render(); }
 });
 document.addEventListener("jb-data", () => { if (D && (tab === "ann" || tab === "set")) { const act = document.activeElement; if (!act || !/INPUT|TEXTAREA|SELECT/.test(act.tagName)) pane(); } });
 

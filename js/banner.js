@@ -1,0 +1,16 @@
+// Admin: atur carousel beranda dan popup (disimpan di settings/main)
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const E = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let slides = [], pop = {};
+const ref = () => doc(getFirestore(getApp()), "settings", "main");
+const shrink = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const k = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = i.width * k; c.height = i.height * k; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/webp", .8)); }; i.onerror = () => no(new Error("Gambar tidak terbaca")); i.src = URL.createObjectURL(f); });
+const thumb = u => u ? `<img src="${E(u)}" alt="" style="max-width:100%;max-height:110px">` : "";
+function draw(box) {
+  box.innerHTML = `<div class="two"><div class="panel"><h3>Carousel beranda</h3>${slides.map((s, i) => `<div style="margin-bottom:12px">${thumb(s.img)}<input data-link="${i}" value="${E(s.link)}" placeholder="Link saat diklik (opsional)"><button type="button" class="btn ghost sm" data-del="${i}">Hapus</button></div>`).join("")}<label>Tambah gambar<input type="file" accept="image/*" data-up="slide"></label></div>
+  <div class="panel"><h3>Popup</h3><label><input type="checkbox" data-p="on" ${pop.on !== false ? "checked" : ""}> Popup aktif</label>${thumb(pop.img)}<label>Gambar<input type="file" accept="image/*" data-up="pop"></label>${["judul", "teks", "link"].map(k => `<label>${k}<input data-p="${k}" value="${E(pop[k])}"></label>`).join("")}</div></div><p><button type="button" class="btn" data-save>Simpan banner & popup</button></p>`;
+}
+new MutationObserver(async () => { const b = document.getElementById("bn"); if (!b || b.dataset.ok) return; b.dataset.ok = 1; const d = (await getDoc(ref())).data() || {}; slides = d.slides || []; pop = d.popup || {}; draw(b); }).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("input", e => { const t = e.target; if (!t.closest("#bn")) return; if (t.dataset.link) slides[t.dataset.link].link = t.value.trim(); if (t.dataset.p) pop[t.dataset.p] = t.type === "checkbox" ? t.checked : t.value.trim(); });
+document.addEventListener("change", async e => { const t = e.target, b = t.closest("#bn"); if (!b || !t.dataset.up || !t.files[0]) return; try { const u = await shrink(t.files[0]); t.dataset.up === "pop" ? pop.img = u : slides.push({ img: u, link: "" }); draw(b); } catch (x) { window.UI.toast(x.message, "err"); } });
+document.addEventListener("click", async e => { const b = e.target.closest("#bn"); if (!b) return; const d = e.target.dataset; if (d.del) { slides.splice(+d.del, 1); draw(b); } if ("save" in d) { if (JSON.stringify({ slides, pop }).length > 9e5) return window.UI.toast("Gambar terlalu banyak, hapus sebagian.", "err"); try { await setDoc(ref(), { slides, popup: pop }, { merge: true }); window.UI.toast("Tersimpan.", "ok"); } catch (x) { window.UI.toast("Gagal: " + x.message, "err"); } } });
