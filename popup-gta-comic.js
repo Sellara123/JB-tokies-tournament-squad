@@ -9,7 +9,7 @@
     judul: "LIHAT DULU DONG!",
     teks: "Langsung Cair cuy",
     balon: "Yo! Cek ini!",
-    delay: 600,         // muncul setelah (milidetik)
+    delay: 1500,         // muncul setelah (milidetik)
     sekaliSaja: false   // true = sekali per sesi browser
   };
   // =============================
@@ -29,7 +29,7 @@
   .bg{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:28px 16px;
     background:radial-gradient(#ff2e8855 20%,transparent 22%) 0 0/14px 14px,rgba(24,8,48,.85);
     animation:fade .3s both;overscroll-behavior:contain}
-  .box{position:relative;width:min(440px,100%);animation:masuk .7s cubic-bezier(.2,1.5,.4,1) both}
+  .box{position:relative;width:fit-content;min-width:min(260px,100%);max-width:min(420px,100%);animation:masuk .7s cubic-bezier(.2,1.5,.4,1) both}
   .card{background:#fff8e1;color:#140a24;border:5px solid #140a24;border-radius:6px;
     box-shadow:10px 10px 0 #ff2e88,-6px -6px 0 #22d3ee;max-height:calc(100vh - 70px);
     max-height:calc(100dvh - 70px);overflow:auto}
@@ -55,6 +55,9 @@
     border-right:3px solid #140a24;border-bottom:3px solid #140a24;transform:rotate(45deg) skew(10deg,10deg)}
   .bg.keluar{animation:fade .35s reverse both}
   .keluar .box{animation:pergi .35s ease-in both}
+  .media.pas{aspect-ratio:auto;max-height:none}
+  .media.pas>img{width:auto;height:auto;max-width:100%;max-height:55vh;max-height:55dvh;margin:0 auto;object-fit:contain}
+  h2{font-size:clamp(26px,7vw,38px)}
   @keyframes fade{from{opacity:0}}
   @keyframes masuk{from{transform:scale(.2) rotate(-14deg);opacity:0}}
   @keyframes pergi{to{transform:scale(.3) rotate(12deg) translateY(80px);opacity:0}}
@@ -75,6 +78,8 @@
   </svg>`;
 
   function tampil() {
+    const o = window.UI?.state?.set?.popup;
+    if (o) { if (o.on === false) return; CONFIG.gambar = o.img || CONFIG.gambar; CONFIG.judul = o.judul || CONFIG.judul; CONFIG.teks = o.teks || ""; CONFIG.link = o.link || ""; }
     const host = document.createElement("div");
     const root = host.attachShadow({ mode: "open" }); // CSS tidak bentrok dengan landing page
     root.innerHTML = `<style>${css}</style>
@@ -108,7 +113,8 @@
       const img = new Image();
       img.src = CONFIG.gambar;
       img.alt = CONFIG.judul;
-      $(".media").replaceChildren(img);
+      $(".media").replaceChildren(img); $(".media").classList.add("pas");
+      if (/^https:/.test(CONFIG.link || "")) { img.style.cssText = "pointer-events:auto;cursor:pointer"; img.onclick = () => window.open(CONFIG.link, "_blank", "noopener"); }
     }
 
     const lanjut = () => { if (video && !document.hidden) video.play().catch(() => {}); };

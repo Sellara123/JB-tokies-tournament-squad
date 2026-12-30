@@ -22,7 +22,7 @@ details{margin-top:12px}summary{padding:12px;font-weight:800;cursor:pointer}
 (() => {
 const J = window.JB || {}, F = J.FIREBASE || {}, $ = s => document.querySelector(s);
 const PAGES = "index teams bracket jadwal hasil info panduan poster rulebook dashboard admin tambah cek 404".split(" ");
-const FILES = "css/style.css js/config.js js/auth.js js/app.js js/common.js js/icons.js js/particles.js js/admin.js js/bracket.js js/dash.js js/jadwal.js js/teams.js sw.js robots.txt sitemap.xml img/logo.svg img/favicon.svg img/og.svg img/comic-bg.svg img/icon-192.png img/icon-512.png".split(" ");
+const FILES = "css/style.css js/config.js js/auth.js js/app.js js/common.js js/icons.js js/particles.js js/admin.js js/bracket.js js/dash.js js/jadwal.js js/teams.js sw.js robots.txt sitemap.xml img/logo.png img/icon-192.png img/og.svg img/comic-bg.svg img/icon-192.png img/icon-512.png".split(" ");
 let checks = [], busy = false, last = 0;
 const add = (group, name, fn) => checks.push({ group, name, fn, s: "wait", d: "Menunggu" });
 const res = (s, d) => ({ s, d }), yes = (c, d, bad = "fail") => res(c ? "ok" : bad, d);
