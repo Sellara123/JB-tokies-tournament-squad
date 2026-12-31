@@ -1,6 +1,6 @@
 // Panel admin: ringkasan + grafik, verifikasi massal, edit tim, catatan, match (WO, tukar, reset), pengumuman, pengaturan, broadcast, audit, ekspor.
 const C = window.JB, U = window.UI, { $, $$, esc, ic, toast, modal } = U, app = $("#app"), MS = ["Menunggu", "Live", "Selesai"];
-const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["ui", "Banner & Popup"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["vis", "Pengunjung"], ["kom", "Komunitas"], ["audit", "Audit"], ["tools", "Alat"]];
+const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["ui", "Banner & Popup"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["vis", "Pengunjung"], ["act", "Aktivitas User"], ["kom", "Komunitas"], ["audit", "Audit"], ["tools", "Alat"]];
 let D = null, N = {}, AU = null, tab = "ov", q = "", sf = "all", nf = "", sel = new Set();
 
 Auth.init(u => {
@@ -41,7 +41,7 @@ async function pane() {
   const p = $("#pane"); if (!p) return;
   $("#alat").hidden = tab !== "tools";
   if (tab === "audit") { p.innerHTML = U.skeleton(3); const r = await Auth.call({ action: "auditList" }); AU = r.ok ? r.rows : []; }
-  if (tab === "vis" || tab === "kom") { p.innerHTML = "<div></div>"; return (await import("./fitur.js")).admin(tab, p.firstChild).catch(() => p.textContent = "Gagal memuat. Publish firestore.rules terbaru."); }
+  if (tab === "vis" || tab === "act" || tab === "kom") { p.innerHTML = "<div></div>"; return (await import("./fitur.js")).admin(tab, p.firstChild).catch(() => p.textContent = "Gagal memuat. Publish firestore.rules terbaru."); }
   p.innerHTML = ({ ui: () => '<div id="bn"></div>', ov, teams, matches, ann, set, bc, audit, tools })[tab]();
   if (tab === "ov") charts();
 }
@@ -74,7 +74,7 @@ function teams() {
   const l = visible();
   return `<div class="toolbar"><input id="aq" type="search" placeholder="Cari tim, kapten, email, kode (tekan /)" value="${esc(q)}"><select id="af">${["all", "Pending", "Confirmed", "Rejected"].map(s => `<option value="${s}" ${s === sf ? "selected" : ""}>${s === "all" ? "Semua status" : s}</option>`).join("")}</select><select id="an"><option value="">Semua negara</option>${Object.keys(C.NATIONS).map(n => `<option ${n === nf ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><span>${l.length} tim · ${sel.size} dipilih</span></div>
   <div class="toolbar"><button class="btn sm" data-bulk="Confirmed">${ic("check")} Confirm terpilih</button><button class="btn ghost sm" data-bulk="Rejected">${ic("x")} Reject terpilih</button><button class="btn ghost sm" data-bulk="Pending">Pending terpilih</button><button class="btn ghost sm" data-all>${ic("list")} Pilih semua</button></div>
-  <div class="tb"><table><tr><th></th><th>Kode</th><th>Tim</th><th>Negara</th><th>Kapten</th><th>WhatsApp</th><th>Akun</th><th>Status</th><th>Aksi</th></tr>${l.map(t => `<tr><td><input type="checkbox" data-sel="${t._row}" ${sel.has(t._row) ? "checked" : ""}></td><td>${esc(t.id)}</td><td><b>${esc(t.team)}</b> [${esc(t.tag)}] ${fl(t)}</td><td>${esc(t.nation)}</td><td>${esc(t.captain)}</td><td><a href="https://wa.me/${digits(t.phone).replace(/^0/, "62")}" target="_blank" rel="noopener">${esc(t.phone)}</a></td><td>${esc(t.owner)}</td><td><span class="bd ${t.status}">${t.status}</span></td>
+  <div class="tb"><table><tr><th></th><th>Kode</th><th>Tim</th><th>Negara</th><th>Kapten</th><th>WhatsApp</th><th>Akun</th><th>Status</th><th>Aksi</th></tr>${l.map(t => `<tr><td><input type="checkbox" data-sel="${t._row}" ${sel.has(t._row) ? "checked" : ""}></td><td>${esc(t.id)}</td><td>${t.logo ? `<img src="${esc(t.logo)}" alt="" width="32" height="32" style="object-fit:contain;vertical-align:middle"> ` : ""}<b>${esc(t.team)}</b> [${esc(t.tag)}] ${fl(t)}</td><td>${esc(t.nation)}</td><td>${esc(t.captain)}</td><td><a href="https://wa.me/${digits(t.phone).replace(/^0/, "62")}" target="_blank" rel="noopener">${esc(t.phone)}</a></td><td>${esc(t.owner)}</td><td><span class="bd ${t.status}">${t.status}</span></td>
    <td><button class="btn ghost sm" data-d="${t._row}">${ic("eye")} Detail</button> <button class="btn sm" data-st="Confirmed" data-r="${t._row}">Confirm</button> <button class="btn ghost sm" data-st="Rejected" data-r="${t._row}">Reject</button> <button class="btn ghost sm" data-st="Pending" data-r="${t._row}">Pending</button> <button class="btn ghost sm" data-del="${t._row}" title="Hapus">${ic("trash")}</button></td></tr>`).join("") || '<tr><td colspan="9">Tidak ada tim.</td></tr>'}</table></div>`;
 }
 const waMsg = (t, k) => `*${C.NAME}*\n\nHalo *${t.captain}*,\nTim: *${t.team}*\nKode: ${t.id}\n\n${{ ok: "Tim kalian sudah *Confirmed*. Pantau jadwal di situs.", no: "Data tim perlu diperbaiki. Mohon cek dashboard dan email.", rm: "Pengingat: hadir *15 menit* sebelum jadwal match." }[k]}\n\nSalam,\n*Panitia JB Tokies*`;

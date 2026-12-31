@@ -105,12 +105,15 @@ const A = {
 
   async update(b) {
     const u = U(), m = await mine(u); if (!m) return err("Tim tidak ditemukan.");
-    const [id, d] = m; if (d.status === "Confirmed") return err("Nama dan ID terkunci setelah Confirmed. Hubungi panitia untuk perubahan.");
+    const [id, d] = m; if (closed()) return err("Pendaftaran sudah ditutup, data tidak bisa diubah.");
     const { ids, players } = rosterOf(b, d.players || []), old = (d.players || []).map(p => p.id).filter(Boolean), bt = writeBatch(db);
     bt.update(doc(db, "teams", id), { players });
     ids.filter(g => !old.includes(g)).forEach(g => bt.set(doc(db, "claims", "g_" + g), { o: d.owner }));
     old.filter(g => !ids.includes(g)).forEach(g => bt.delete(doc(db, "claims", "g_" + g)));
     try { await bt.commit(); } catch (e) { return err(e.code === "permission-denied" ? "Salah satu ID game sudah dipakai tim lain." : fsMsg(e)); }
+    if (d.status === "Confirmed") await setDoc(doc(db, "public", id), pubOf({ ...d, players }));
+    const diff = players.map((p, i) => { const o = (d.players || [])[i] || {}; return (o.name || "") !== p.name || (o.id || "") !== p.id ? `P${i + 1}: ${o.name || "-"} (${o.id || "-"}) > ${p.name || "-"} (${p.id || "-"})` : ""; }).filter(Boolean).join("; ");
+    log("ubah roster", d.team + " | " + diff);
     apps({ action: "mirror", id }); return { ok: true };
   },
 
@@ -123,12 +126,14 @@ const A = {
 
   async upload(b) {
     let id = b.token; if (!id) { const m = await mine(U()); id = m && m[0]; } if (!id) return err("Tim tidak ditemukan.");
+    if (!b.token && closed()) return err("Pendaftaran sudah ditutup, gambar tidak bisa diganti.");
     const r = await apps({ action: "upload", teamId: id, key: b.key, data: b.data }); if (!r.ok) return r;
     r.url += (r.url.includes("?") ? "&" : "?") + "v=" + Date.now();
     const d = (await getDoc(doc(db, "teams", id))).data(), ch = {};
     if (b.key === "logo") ch.logo = r.url; else { const p = d.players; p[+b.key[1] - 1].photo = r.url; ch.players = p; }
     await updateDoc(doc(db, "teams", id), ch);
     if (d.status === "Confirmed") await setDoc(doc(db, "public", id), pubOf({ ...d, ...ch }));
+    log("ganti gambar", d.team + " | " + b.key);
     return { ok: true, url: r.url };
   },
 
@@ -287,7 +292,17 @@ const login = async () => {
 };
 if (au) getRedirectResult(au).catch(e => toast(AUTH_MSG[e.code] || "Login gagal: " + (e.code || e.message), "err"));
 
+const closed = () => { const o = window.UI.state.set.regOpen; return o === false || (o !== true && Date.now() > Date.parse(J.REG_CLOSE_ISO)); };
+const log = (action, detail) => { const u = U(); if (!u || !db) return; setDoc(doc(collection(db, "activity")), { t: serverTimestamp(), by: u.email, page: location.pathname.slice(-60), action, detail: String(detail || "").slice(0, 500) }).catch(() => { }); };
+let lastClick = "";
+document.addEventListener("click", e => {
+  const x = e.target.closest("button, a, label.up"); if (!x || /admin/.test(location.pathname)) return;
+  const v = (x.textContent.trim() || x.getAttribute("aria-label") || x.title || x.querySelector("input")?.dataset.key || x.id || "tombol").replace(/\s+/g, " ").slice(0, 80);
+  if (v === lastClick) return; lastClick = v; setTimeout(() => lastClick = "", 2000); log("klik", v);
+}, true);
+
 window.Auth = {
+  closed, ga: () => apps({ action: "ga" }),
   user: U, tok: () => !!(au && au.currentUser),
   init: cb => { if (!au) { UI.navUser(null); return cb(null); } onAuthStateChanged(au, () => { UI.navUser(U()); cb(U()); toDash(U()); }); },
   btn(el) {
@@ -306,7 +321,7 @@ window.Auth = {
   async call(b) {
     if (!U()) return err("Masuk dengan Google dulu.");
     if (!A[b.action]) return err("Aksi tidak dikenal.");
-    try { return await A[b.action](b); } catch (e) { console.error(e); return err(fsMsg(e)); }
+    try { const r = await A[b.action](b); if (!["me", "admin", "notes"].includes(b.action)) log(b.action, r && r.ok ? "berhasil" : "gagal: " + (r && r.error)); return r; } catch (e) { console.error(e); return err(fsMsg(e)); }
   }
 };
 

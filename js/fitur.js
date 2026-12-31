@@ -52,8 +52,20 @@ export const ranking = (seasons, matches, cur) => {
 // ----- Panel admin -----
 export async function admin(tab, el) {
   if (tab === "vis") {
-    el.innerHTML = `<div class="panel"><h3>Pengunjung (Google Analytics)</h3><p>ID pengukuran: ${esc(window.JB.FIREBASE.measurementId)}</p><p><a class="btn" href="https://analytics.google.com/" target="_blank" rel="noopener">Buka Google Analytics</a></p></div>`;
+    el.innerHTML = "Memuat Google Analytics...";
+    const r = await window.Auth.ga();
+    if (!r.ok) return el.textContent = "Google Analytics belum bisa dibaca: " + (r.error || "pasang ga.gs di Apps Script.");
+    const card = (label, v) => `<div><small>${label}</small>${esc(v || 0)}</div>`;
+    const list = (title, rows) => `<div class="panel"><h3>${title}</h3>${rows.map(x => `<p>${esc(x[0])}: <b>${esc(x[1])}</b></p>`).join("") || "Belum ada data."}</div>`;
+    const t = r.today[0] || [], m = r.month[0] || [];
+    el.innerHTML = `<div class="stat">${card("Pengguna hari ini", t[1])}${card("Sesi hari ini", t[2])}${card("Pengguna 30 hari", m[1])}${card("Tayangan 30 hari", m[3])}</div><div class="two">${list("Negara", r.countries)}${list("Halaman", r.pages)}</div>`;
     return;
+  }
+  if (tab === "act") {
+    const L = (await all("activity")).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
+    el.innerHTML = `<div class="toolbar"><input id="fl" type="search" placeholder="Cari email atau aksi"></div><div class="tb"><table><thead><tr><th>Waktu</th><th>User</th><th>Halaman</th><th>Aksi</th><th>Detail</th></tr></thead><tbody></tbody></table></div>`;
+    const draw = q => el.querySelector("tbody").innerHTML = L.filter(a => (a.by + a.action + a.detail).toLowerCase().includes(q.toLowerCase())).slice(0, 300).map(a => `<tr><td>${a.t ? new Date(a.t.seconds * 1000).toLocaleString("id-ID") : ""}</td><td>${esc(a.by)}</td><td>${esc(a.page)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("");
+    el.querySelector("#fl").oninput = e => draw(e.target.value); draw(""); return;
   }
   const [rep, g] = await Promise.all([all("reports"), getDoc(doc(db, "private", "groups"))]);
   el.innerHTML = `<form class="panel" data-f="wa"><label class="f">Link grup WhatsApp khusus tim terdaftar<input name="wa" type="url" value="${esc(g.data()?.wa || "")}"></label><button class="btn sm">Simpan link</button></form>
@@ -93,7 +105,7 @@ export async function community(el) {
       const [T, V] = await Promise.all([all("public"), all("favorites")]);
       const mine = user && V.find(x => x.id === user.uid), n = id => V.filter(x => x.t === id).length;
       T.sort((a, b) => n(b.id) - n(a.id) || a.team.localeCompare(b.team));
-      box.innerHTML = (user ? "" : '<p>Masuk untuk memilih (1 akun 1 suara).</p><div id="vb"></div>') + (T.map((t, i) => `<div class="fav"><b>#${i + 1}</b><div class="lg" ${t.logo ? `style="background-image:url('${esc(t.logo)}')"` : ""}></div><span>${esc(t.team)}<small>${n(t.id)} suara</small></span><button class="btn sm" data-t="${esc(t.id)}" ${mine ? "disabled" : ""}>${mine?.t === t.id ? "Pilihanmu" : "Pilih"}</button></div>`).join("") || "<p>Belum ada tim terverifikasi.</p>");
+      box.innerHTML = (user ? "" : '<p>Masuk untuk memilih (1 akun 1 suara).</p><div id="vb"></div>') + (T.map((t, i) => `<div class="favr"><b>#${i + 1}</b><div class="lg" ${t.logo ? `style="background-image:url('${esc(t.logo)}')"` : ""}></div><span>${esc(t.team)}<small>${n(t.id)} suara</small></span><button class="btn sm" data-t="${esc(t.id)}" ${mine ? "disabled" : ""}>${mine?.t === t.id ? "Pilihanmu" : "Pilih"}</button></div>`).join("") || "<p>Belum ada tim terverifikasi.</p>");
       if ($("#vb")) Auth.btn($("#vb"));
       box.onclick = async e => { const b = e.target.closest("[data-t]"); if (!b) return; if (!Auth.user()) return toast("Masuk dulu untuk memilih.", "err");
         b.disabled = true;
