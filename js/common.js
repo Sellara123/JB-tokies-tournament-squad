@@ -36,7 +36,7 @@
   const reveal = (root = document) => $$(".rv:not(.on)", root).forEach(e => io ? io.observe(e) : e.classList.add("on"));
 
   // ---------- Navbar ----------
-  const L = [["index.html", "Beranda"], ["index.html#info", "Info"], ["teams.html", "Tim"], ["bracket.html", "Bracket"], ["jadwal.html", "Jadwal"], ["hasil.html", "Hasil"], ["info.html", "Info"], ["panduan.html", "Panduan"], ["poster.html", "Poster"], ["rulebook.html", "Rulebook"], ["dashboard.html", "Dashboard"]];
+  const L = [["index.html", "Beranda"], ["index.html#info", "Info"], ["teams.html", "Tim"], ["bracket.html", "Bracket"], ["jadwal.html", "Jadwal"], ["hasil.html", "Hasil"], ["info.html", "Info"], ["panduan.html", "Panduan"], ["poster.html", "Poster"], ["rulebook.html", "Rulebook"], ["komunitas.html", "Komunitas"], ["dashboard.html", "Dashboard"]];
   const nav = `<div id="prog"></div><div class="noise"></div><canvas id="fx" aria-hidden="true"></canvas>
 <header class="nav" id="nav"><div class="wrap">
  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="34" height="34"><span>WARZONE RIVALS<small>JB TOKIES #1</small></span></a>

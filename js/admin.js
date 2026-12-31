@@ -1,6 +1,6 @@
 // Panel admin: ringkasan + grafik, verifikasi massal, edit tim, catatan, match (WO, tukar, reset), pengumuman, pengaturan, broadcast, audit, ekspor.
 const C = window.JB, U = window.UI, { $, $$, esc, ic, toast, modal } = U, app = $("#app"), MS = ["Menunggu", "Live", "Selesai"];
-const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["ui", "Banner & Popup"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["audit", "Audit"], ["tools", "Alat"]];
+const TABS = [["ov", "Ringkasan"], ["teams", "Tim"], ["matches", "Pertandingan"], ["ann", "Pengumuman"], ["ui", "Banner & Popup"], ["set", "Pengaturan"], ["bc", "Broadcast"], ["vis", "Pengunjung"], ["kom", "Komunitas"], ["audit", "Audit"], ["tools", "Alat"]];
 let D = null, N = {}, AU = null, tab = "ov", q = "", sf = "all", nf = "", sel = new Set();
 
 Auth.init(u => {
@@ -41,6 +41,7 @@ async function pane() {
   const p = $("#pane"); if (!p) return;
   $("#alat").hidden = tab !== "tools";
   if (tab === "audit") { p.innerHTML = U.skeleton(3); const r = await Auth.call({ action: "auditList" }); AU = r.ok ? r.rows : []; }
+  if (tab === "vis" || tab === "kom") { p.innerHTML = "<div></div>"; return (await import("./fitur.js")).admin(tab, p.firstChild).catch(() => p.textContent = "Gagal memuat. Publish firestore.rules terbaru."); }
   p.innerHTML = ({ ui: () => '<div id="bn"></div>', ov, teams, matches, ann, set, bc, audit, tools })[tab]();
   if (tab === "ov") charts();
 }

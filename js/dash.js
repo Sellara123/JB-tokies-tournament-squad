@@ -47,7 +47,7 @@ function team(t, U, owner) {
   const mg = t.managers.split(",").filter(Boolean);
   const step = (on, ic_, txt, cls = "") => `<div class="${on ? "on" : ""} ${cls}">${ic(ic_)}${txt}</div>`;
   return `<section style="padding:30px 0;border:0">
-  <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${up("logo", t.logo, "Logo")}<div><h3 style="font-size:2.4rem">${esc(t.team)}</h3><span class="bd ${esc(t.status)}">${esc(t.status)}</span></div></div>
+  <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${up("logo", t.logo, "Logo")}<div><h3 style="font-size:2.4rem">${esc(t.team)}</h3><span class="bd ${esc(t.status)}">${esc(t.status)}</span> <button class="btn ghost sm" data-logo type="button">Pilih logo bawaan</button></div></div>
   <p style="margin-top:14px;color:var(--mute)">Kode <b style="color:var(--bone)">${esc(t.id)}</b> <button class="btn ghost sm" data-copy="${esc(t.id)}">${ic("copy")} Salin</button> <button class="btn ghost sm" data-card type="button">${ic("image")} Unduh kartu tim</button> <button class="btn ghost sm" data-share type="button">${ic("link")} Bagikan profil</button> · Tag ${esc(t.tag)} · ${flag(t.nation)} ${esc(t.nation)} · ${esc(t.city)}</p>
   ${t.note ? `<div class="panel" style="border-color:var(--brass)"><b>${ic("chat")} Catatan panitia:</b> ${esc(t.note)}</div>` : ""}
   <div class="stepper">${step(true, "mail", "Terdaftar")}${step(t.status !== "Pending", bad ? "x-c" : "eye", "Diperiksa panitia", bad ? "bad" : "")}${step(lock, "shield", "Confirmed")}${step(false, "bracket", "Masuk bracket")}</div>
@@ -62,6 +62,7 @@ function team(t, U, owner) {
 }
 
 app.addEventListener("click", async e => {
+  if (e.target.closest("[data-logo]")) { const data = await (await import("./fitur.js")).pickLogo(); if (!data) return; const r = await Auth.call({ action: "upload", key: "logo", data }); toast(r.ok ? "Logo diperbarui." : r.error, r.ok ? "ok" : "err"); return load(Auth.user()); }
   if (e.target.closest("[data-card]")) return card();
   if (e.target.closest("[data-share]") && CUR) return window.UI.share(CUR.team + " · " + C.NAME, location.origin + "/teams.html#tim=" + encodeURIComponent(CUR.team));
   const cp = e.target.closest("[data-copy]"); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast("Kode tim disalin.", "ok"); } catch { toast("Gagal menyalin.", "err"); } return; }
@@ -80,8 +81,9 @@ app.addEventListener("change", async e => {
   const i = e.target; if (i.type !== "file" || !i.files[0]) return; const l = i.closest("label"), k = i.dataset.key;
   try {
     const f = i.files[0]; if (f.size > 10e6) throw new Error("Gambar maksimal 10 MB.");
+    const edited = await (await import("./fitur.js")).edit(f); if (!edited) return void (i.value = "");
     l.innerHTML = '<span class="sp"></span>';
-    const r = await Auth.call({ action: "upload", key: k, data: await Auth.shrink(f) }); if (!r.ok) throw new Error(r.error);
+    const r = await Auth.call({ action: "upload", key: k, data: edited }); if (!r.ok) throw new Error(r.error);
     toast("Gambar diperbarui.", "ok");
   } catch (er) { toast(er.message || "Gagal mengunggah.", "err"); }
   load(Auth.user());

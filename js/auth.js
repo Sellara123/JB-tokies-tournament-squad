@@ -266,6 +266,13 @@ const A = {
   backup: () => apps({ action: "backup" })
 };
 
+// Sudah punya tim: tombol daftar berubah menjadi dashboard
+const toDash = async u => {
+  if (!u || /(daftar|dashboard|tambah)\.html/.test(location.pathname)) return;
+  try { if (!(await teamsOf(u)).length) return; } catch { return; }
+  document.querySelectorAll('a[href="daftar.html"]').forEach(a => { a.href = "dashboard.html"; a.innerHTML = UI.ic("users") + " Dashboard"; });
+};
+
 // ---------- API publik untuk halaman ----------
 const login = async () => {
   if (!au) return toast("Konfigurasi Firebase belum diisi di js/config.js.", "err");
@@ -281,7 +288,7 @@ if (au) getRedirectResult(au).catch(e => toast(AUTH_MSG[e.code] || "Login gagal:
 
 window.Auth = {
   user: U, tok: () => !!(au && au.currentUser),
-  init: cb => { if (!au) { UI.navUser(null); return cb(null); } onAuthStateChanged(au, () => { UI.navUser(U()); cb(U()); }); },
+  init: cb => { if (!au) { UI.navUser(null); return cb(null); } onAuthStateChanged(au, () => { UI.navUser(U()); cb(U()); toDash(U()); }); },
   btn(el) {
     el.innerHTML = `<button type="button" class="btn">${UI.ic("login")} Masuk dengan Google</button>`;
     el.firstChild.onclick = login;
@@ -303,3 +310,4 @@ window.Auth = {
 };
 
 document.dispatchEvent(new Event("jb-ready"));
+import("./fitur.js");
