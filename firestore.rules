@@ -77,6 +77,10 @@ service cloud.firestore {
         && request.resource.data.uniq <= resource.data.uniq + 1;
     }
     match /seasons/{id} { allow read: if true; allow write: if admin(); }
+    match /favorites/{u} {
+      allow read: if true;
+      allow create: if signed() && request.auth.uid == u && request.resource.data.keys().hasOnly(['t']) && exists(/databases/$(db)/documents/public/$(request.resource.data.t));
+    }
     match /polls/{id} {
       allow read: if true; allow write: if admin();
       match /votes/{u} { allow read: if true; allow create: if signed() && request.auth.uid == u && request.resource.data.keys().hasOnly(['o']) && request.resource.data.o is int; }
