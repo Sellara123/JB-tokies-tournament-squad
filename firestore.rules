@@ -69,6 +69,25 @@ service cloud.firestore {
         && (request.resource.data.n == resource.data.n + 1 || request.resource.data.n == resource.data.n - 1);
     }
 
+    match /private/groups { allow read: if signed() && (admin() || exists(/databases/$(db)/documents/teams/$(request.auth.uid))); allow write: if admin(); }
+    match /visits/{d} {
+      allow read: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['total','uniq','c']) && request.resource.data.total == 1;
+      allow update: if request.resource.data.keys().hasOnly(['total','uniq','c']) && request.resource.data.total == resource.data.total + 1
+        && request.resource.data.uniq <= resource.data.uniq + 1;
+    }
+    match /seasons/{id} { allow read: if true; allow write: if admin(); }
+    match /polls/{id} {
+      allow read: if true; allow write: if admin();
+      match /votes/{u} { allow read: if true; allow create: if signed() && request.auth.uid == u && request.resource.data.keys().hasOnly(['o']) && request.resource.data.o is int; }
+    }
+    match /reports/{id} {
+      allow read, delete: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['kind','contact','text','t'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 1500
+        && request.resource.data.contact.size() <= 80 && request.resource.data.kind.size() <= 30;
+    }
+
     // Catatan internal panitia dan jejak audit: khusus admin
     match /admin_notes/{id} { allow read, write: if admin(); }
     match /audit/{id} { allow read: if admin(); allow create: if admin(); }
