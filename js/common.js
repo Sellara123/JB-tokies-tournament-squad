@@ -115,9 +115,22 @@
   const off = () => $("#off").hidden = navigator.onLine; addEventListener("online", off); addEventListener("offline", off); off();
 
   // Banner: maintenance, LIVE, pengumuman tersemat
+  let timer;
+  const lock = () => {
+    clearTimeout(timer);
+    const s = st.set, end = Date.parse(s.maintenanceUntil || ""), on = !!s.maintenance && !(end <= Date.now()) && !/\/admin(\.html)?$/.test(location.pathname);
+    let box = document.getElementById("mt");
+    [...document.body.children].forEach(x => { if (x !== box) x.inert = on; });
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    if (!on) return box?.remove();
+    if (!box) { box = document.createElement("div"); box.id = "mt"; box.setAttribute("role", "alertdialog"); document.body.append(box); }
+    const left = Math.max(0, Math.floor((end - Date.now()) / 1000)), p = n => String(n).padStart(2, "0");
+    box.innerHTML = `<div class="panel"><h3>Sedang pemeliharaan</h3><p>${esc(s.maintenanceMsg || "Kami sedang memperbaiki website.")}</p>${end ? `<p>Tunggu sampai <b>${new Date(end).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Jakarta" })} WIB</b></p><p class="mt-c">${p(Math.floor(left / 3600))}:${p(Math.floor(left / 60) % 60)}:${p(left % 60)}</p>` : "<p>Silakan kembali lagi nanti.</p>"}</div>`;
+    timer = setTimeout(lock, 1000);
+  };
   const strip = () => {
     const el = $("#strip"); if (!el) return; let h = "";
-    if (st.set.maintenance) h += `<div class="sb warn">${ic("alert")}<span>Situs dalam pemeliharaan. Beberapa fitur mungkin terganggu.</span></div>`;
+    lock();
     const live = st.matches.filter(m => m.status === "Live");
     if (live.length) h += `<a class="sb live" href="${esc(st.set.streamUrl || C.STREAM_URL || "bracket.html")}" ${st.set.streamUrl || C.STREAM_URL ? 'target="_blank" rel="noopener"' : ""}>${ic("live")}<span><b>LIVE</b> ${live.map(m => esc(m.teamA) + " vs " + esc(m.teamB)).join(" · ")}${st.set.liveNote ? " · " + esc(st.set.liveNote) : ""}</span></a>`;
     const dis = ls.get("jb_dis", []), a = st.ann.filter(x => x.pinned && !dis.includes(x.id))[0];
@@ -142,3 +155,11 @@
     Auth.watch("public", d => { st.teams = d; emit(); }, () => { });
   });
 })();
+
+// Google Analytics
+if (window.JB.FIREBASE.measurementId) {
+  const id = window.JB.FIREBASE.measurementId, s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id; document.head.append(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date()); window.gtag("config", id);
+}

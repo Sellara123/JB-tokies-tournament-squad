@@ -36,7 +36,7 @@ function card() {                                       // kartu tim PNG tanpa g
   const a = document.createElement("a"); a.download = `kartu-${t.tag}.png`; a.href = c.toDataURL("image/png"); a.click(); toast("Kartu tim diunduh.", "ok");
 }
 function team(t, U, owner) {
-  CUR = t; dirty = false;
+  CUR = t; dirty = false; window.jbTeam = t; document.dispatchEvent(new Event("jb-team"));
   if (!t) return `<div class="empty">${ic("users")}<span>Belum ada tim terhubung ke akun ini. <a href="daftar.html" style="color:var(--brass)">Daftarkan tim sekarang</a>. Jika Anda manager, pastikan kapten menambahkan email ${esc(U.email)}.</span></div>`;
   const lock = t.status === "Confirmed", bad = t.status === "Rejected";
   const pl = i => ({ n: t["p" + i + "Name"], id: t["p" + i + "Id"], ph: t["p" + i + "Photo"] });

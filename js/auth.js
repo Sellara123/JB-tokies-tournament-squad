@@ -124,6 +124,7 @@ const A = {
   async upload(b) {
     let id = b.token; if (!id) { const m = await mine(U()); id = m && m[0]; } if (!id) return err("Tim tidak ditemukan.");
     const r = await apps({ action: "upload", teamId: id, key: b.key, data: b.data }); if (!r.ok) return r;
+    r.url += (r.url.includes("?") ? "&" : "?") + "v=" + Date.now();
     const d = (await getDoc(doc(db, "teams", id))).data(), ch = {};
     if (b.key === "logo") ch.logo = r.url; else { const p = d.players; p[+b.key[1] - 1].photo = r.url; ch.players = p; }
     await updateDoc(doc(db, "teams", id), ch);
@@ -251,7 +252,7 @@ const A = {
     if (b.regOpen !== undefined) d.regOpen = b.regOpen === "open" ? true : b.regOpen === "closed" ? false : deleteField();
     if (b.maintenance !== undefined) d.maintenance = !!b.maintenance;
     if (b.slots !== undefined) d.slots = Math.min(128, Math.max(2, +b.slots || 32));
-    ["streamUrl", "liveNote", "mvp"].forEach(x => { if (b[x] !== undefined) d[x] = String(b[x]).trim().slice(0, 300); });
+    ["streamUrl", "liveNote", "mvp", "maintenanceUntil", "maintenanceMsg"].forEach(x => { if (b[x] !== undefined) d[x] = String(b[x]).trim().slice(0, 300); });
     if (d.streamUrl && !/^https?:\/\//i.test(d.streamUrl)) return err("Link siaran harus diawali http:// atau https://");
     await setDoc(doc(db, "settings", "main"), { ...d, updated: serverTimestamp() }, { merge: true });
     audit("pengaturan", "settings/main", Object.keys(d).join(",")); apps({ action: "log", what: "Pengaturan situs", target: "settings/main", detail: Object.keys(d).join(", ") }); return { ok: true };
