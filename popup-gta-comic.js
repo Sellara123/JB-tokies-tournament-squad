@@ -10,7 +10,7 @@
     teks: "Langsung Cair cuy",
     balon: "Yo! Cek ini!",
     delay: 1500,         // muncul setelah (milidetik)
-    sekaliSaja: true   // true = sekali per sesi browser
+    sekaliSaja: false   // true = sekali per sesi browser
   };
   // =============================
 

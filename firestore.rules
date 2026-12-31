@@ -15,6 +15,18 @@ service cloud.firestore {
         && a[4].name == b[4].name && a[4].id == b[4].id && a[5].name == b[5].name && a[5].id == b[5].id;
     }
 
+    // Pendaftaran masih buka (samakan tanggal dengan REG_CLOSE_ISO: 24 Jan 2027 23.59 WIB)
+    function regOpen() {
+      let p = /databases/$(db)/documents/settings/main;
+      let o = exists(p) ? get(p).data.get('regOpen', null) : null;
+      return o == true || (o != false && request.time < timestamp.date(2027, 1, 24) + duration.value(1019, 'm'));
+    }
+    match /activity/{id} {
+      allow read: if admin();
+      allow create: if signed() && request.resource.data.by.lower() == mail()
+        && request.resource.data.keys().hasOnly(['t','by','page','action','detail']);
+    }
+
     match /admins/{e} { allow read: if signed() && mail() == e; }
 
     // Penanda unik nama tim (t_...) dan ID game (g_...) agar tidak ganda
@@ -42,7 +54,7 @@ service cloud.firestore {
         && request.resource.data.ownerEmail == resource.data.ownerEmail
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'logo', 'managers', 'city', 'captain', 'phone', 'discord'])
         && (owns(resource.data) || request.resource.data.managers == resource.data.managers)
-        && (resource.data.status != 'Confirmed' || same(request.resource.data.players, resource.data.players)));
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['players', 'logo']) || regOpen()));
       allow delete: if admin();
     }
 
