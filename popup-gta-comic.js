@@ -144,7 +144,7 @@
     lanjut();
   }
 
-  const mulai = () => setTimeout(tampil, CONFIG.delay);
+  const mulai = () => setTimeout(function cek() { if (document.querySelector("#gd, #mt")) return setTimeout(cek, 800); tampil(); }, CONFIG.delay);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulai);
   else mulai();
 })();
