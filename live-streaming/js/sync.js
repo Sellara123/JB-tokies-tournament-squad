@@ -13,6 +13,7 @@
   box.innerHTML = '<h2>Data turnamen</h2><p id="ts-st" role="status">Memuat…</p><div class="ts-row"><button id="ts-swap">Tukar sisi</button><button id="ts-zero">Skor 0-0</button></div>'
     + '<select id="ts-m" aria-label="Pilih match"></select><div class="ts-row"><button id="ts-use">Tayangkan match</button><button id="ts-re">Muat ulang</button></div><label class="ts-auto"><input type="checkbox" id="ts-auto"> Skor otomatis tiap 30 detik</label>'
     + '<input id="ts-q" type="search" placeholder="Cari tim" aria-label="Cari tim"><div id="ts-list"></div>'
+    + '<a href="studio.html">Buka Studio Siaran</a>'
     + '<a target="_blank" href="scorebug.html">Buka overlay skor</a><a target="_blank" rel="noopener" href="' + E(W.WR_CONFIG.tournamentSite) + '/admin.html">Buka admin turnamen</a>';
   const $ = id => box.querySelector("#" + id), say = t => { $("ts-st").textContent = t; };
 
