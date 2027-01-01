@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Siaran · Warzone Rivals</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111216;color:#eee;font:14px/1.4 system-ui,sans-serif}
+.ui{max-width:1200px;margin:auto;padding:12px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:12px}@media(max-width:800px){.ui{grid-template-columns:1fr}.view{order:-1}}
+.card{background:#1b1d23;border-radius:10px;padding:12px;margin-bottom:12px}h1{font-size:18px;margin:0 0 8px}label{display:block;margin:8px 0 3px;color:#aab}
+input,select,button{font:inherit;color:#eee;background:#262933;border:1px solid #3a3e4b;border-radius:6px;padding:8px;width:100%}button{cursor:pointer;width:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button[aria-pressed=true]{background:#2f7cf6}.row{display:flex;gap:6px;margin-top:6px}.row>*{flex:1;min-width:0}.go{background:#e0245e;font-weight:700}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:repeating-conic-gradient(#222 0 25%,#2b2b2b 0 50%) 0/24px 24px}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font:32px/1.3 system-ui,sans-serif;color:#fff}
+body.out{background:transparent;overflow:hidden}
+.full{position:absolute;inset:80px;background:#0d0a1cf2;border:4px solid #ff2e7e;border-radius:24px;padding:50px;overflow:hidden}.full h2{margin:0 0 30px;font-size:64px;text-transform:uppercase}
+.m{display:grid;grid-template-columns:1fr 90px 90px 1fr 220px;gap:6px;margin-bottom:10px}.m span{background:#25214a;padding:14px 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m .w{background:#ff2e7e}
+.cols{display:flex;gap:30px;height:820px}.cols>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;font-size:24px}.cols p{margin:0;background:#25214a;padding:6px 14px}
+.vs{display:flex;align-items:center;justify-content:space-around;text-align:center;height:700px;font-size:60px}.vs>div{width:600px}.vs img{width:320px;height:320px;object-fit:contain}.vs small{display:block;font-size:30px;color:#bbc}
+.l3{position:absolute;left:100px;bottom:110px;background:#0d0a1cf2;border-left:14px solid #ff2e7e;padding:20px 44px;font-size:52px}.l3 small{display:block;font-size:30px;color:#ffd23f}
+.tm{position:absolute;right:100px;top:80px;background:#0d0a1cf2;padding:14px 40px;font-size:90px;font-weight:800;border-radius:16px}
+</style></head><body>
+<div class="ui" id="ui">
+ <div>
+  <div class="card"><h1>Studio Siaran</h1><div id="st" role="status">Memuat data turnamen…</div><div class="row"><button id="login">Masuk admin</button><button id="copy">Salin link OBS</button></div></div>
+  <div class="card"><label>1. Pilih tampilan</label><div class="tabs" id="tabs"></div>
+   <label for="match">2. Pilih pertandingan</label><select id="match"></select><div id="extra"></div></div>
+  <div class="card"><label>Timer hitung mundur (menit)</label><div class="row"><input id="min" type="number" min="1" max="180" value="5"><button id="tgo">Mulai</button><button id="tstop">Stop</button></div></div>
+ </div>
+ <div class="view">
+  <div class="card"><b>Pratinjau</b> (belum tayang)<div class="frame"><div class="stage" id="pv"></div></div><div class="row"><button class="go" id="go">3. TAYANGKAN</button><button id="hide">Sembunyikan semua</button></div></div>
+  <div class="card"><b>Sedang tayang</b><div class="frame"><div class="stage" id="lv"></div></div></div>
+ </div>
+</div>
+<script>
+const C=WR_CONFIG.firebase,$=id=>document.getElementById(id),OUT=location.search.includes("out");
+const E=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const NAMES={versus:"Versus",jadwal:"Jadwal",bracket:"Bracket",stats:"Statistik",veto:"Map veto",l3:"Nama/Info",none:"Kosong"};
+let D={matches:[],public:[],stats:[]},draft={scene:"versus",match:"",title:"",sub:"",veto:"",end:0},live={scene:"none"},db=null;
+const val=v=>"stringValue"in v?v.stringValue:"integerValue"in v?+v.integerValue:"doubleValue"in v?v.doubleValue:"booleanValue"in v?v.booleanValue:"arrayValue"in v?(v.arrayValue.values||[]).map(val):"mapValue"in v?obj(v.mapValue.fields):null;
+const obj=f=>Object.fromEntries(Object.entries(f||{}).map(([k,v])=>[k,val(v)]));
+async function load(){try{for(const c of Object.keys(D)){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/${c}?pageSize=300&key=${C.apiKey}`,{cache:"no-store"});if(!r.ok)throw Error(c+" HTTP "+r.status);D[c]=((await r.json()).documents||[]).map(d=>({id:d.name.split("/").pop(),...obj(d.fields)}))}
+ D.matches.sort((a,b)=>a.round-b.round||a.match-b.match);say(`Data tersambung: ${D.public.length} tim, ${D.matches.length} match. Diperbarui otomatis.`)}catch(e){say("Gagal memuat data: "+e.message)}fill();paint()}
+const say=t=>$("st").textContent=t;
+const team=n=>D.public.find(t=>t.team===n)||{};
+const pick=s=>D.matches.find(m=>m.id===s.match)||D.matches.find(m=>!m.winner)||D.matches[0];
+const logo=n=>/^https:/.test(team(n).logo)?`<img src="${E(team(n).logo)}" alt="">`:"";
+const full=(t,b)=>`<div class="full"><h2>${t}</h2>${b||"Belum ada data."}</div>`;
+function scene(s){const m=pick(s);let h="";
+ if(s.scene==="versus"&&m)h=full("Babak "+E(m.round),`<div class="vs">${[m.teamA,m.teamB].map((n,i)=>`<div>${logo(n)}<br>${E(n||"TBD")}<small>${(team(n).players||[]).map(p=>E(p.name)).join(" · ")}</small></div>${i?"":`<b>${m.winner?E(m.scoreA)+" : "+E(m.scoreB):"VS"}</b>`}`).join("")}</div>`);
+ if(s.scene==="jadwal"){const L=D.matches.filter(x=>m&&x.round===m.round).slice(0,8);h=full("Jadwal babak "+E(m?m.round:""),L.map(x=>`<div class="m"><span class="${x.winner&&x.winner===x.teamA?"w":""}">${E(x.teamA||"TBD")}</span><span>${E(x.scoreA??"-")}</span><span>${E(x.scoreB??"-")}</span><span class="${x.winner&&x.winner===x.teamB?"w":""}">${E(x.teamB||"TBD")}</span><span>${E(x.time||x.status)}</span></div>`).join(""))}
+ if(s.scene==="bracket")h=full("Bracket",D.matches.length&&`<div class="cols">${[...new Set(D.matches.map(x=>x.round))].map(r=>`<div>${D.matches.filter(x=>x.round===r).map(x=>`<p>${E(x.teamA||"TBD")} <b>${E(x.scoreA??"")}</b><br>${E(x.teamB||"TBD")} <b>${E(x.scoreB??"")}</b></p>`).join("")}</div>`).join("")}</div>`);
+ if(s.scene==="stats"){const k={};D.stats.forEach(x=>Object.entries(x.k||{}).forEach(([n,v])=>{const id=n+" ("+x.team+")";k[id]=(k[id]||0)+v}));h=full("Top kill pemain",Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,v],i)=>`<div>#${i+1} ${E(n)} — <b>${v}</b></div>`).join(""))}
+ if(s.scene==="veto")h=full("Map veto",String(s.veto||"").split(",").filter(x=>x.trim()).map(x=>`<div class="l3" style="position:static;margin-bottom:12px">${E(x.trim())}</div>`).join(""));
+ if(s.scene==="l3")h=`<div class="l3">${E(s.title||"Warzone Rivals")}<small>${E(s.sub)}</small></div>`;
+ if(s.end>Date.now()){const t=Math.ceil((s.end-Date.now())/1000);h+=`<div class="tm">${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}</div>`}
+ return h}
+function paint(){for(const [id,s] of [["pv",draft],["lv",live]]){const el=$(id),h=scene(s);if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.style.transform=`scale(${(el.parentNode.clientWidth||innerWidth)/1920})`}}
+function fill(){$("match").innerHTML='<option value="">Otomatis (match berikutnya)</option>'+D.matches.map(m=>`<option value="${E(m.id)}">Babak ${E(m.round)}: ${E(m.teamA||"TBD")} vs ${E(m.teamB||"TBD")}</option>`).join("");$("match").value=draft.match}
+function tabs(){$("tabs").innerHTML=Object.entries(NAMES).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===draft.scene}">${n}</button>`).join("");
+ const F=draft.scene==="l3"?[["title","Judul / nama"],["sub","Keterangan"]]:draft.scene==="veto"?[["veto","Urutan veto, pisahkan koma (contoh: BAN Map1 - Tim A, PICK Map2 - Tim B)"]]:[];
+ $("extra").innerHTML=F.map(([k,l])=>`<label>${l}</label><input data-k="${k}" value="${E(draft[k])}" maxlength="300">`).join("")}
+function push(s){if(!db||!firebase.auth().currentUser)return say("Klik “Masuk admin” dulu supaya bisa tayang ke OBS.");db.ref("studio").set(s).then(()=>say("Tayang."),e=>say("Gagal tayang: "+e.message))}
+function air(s){if(db&&firebase.auth().currentUser){live={...s};paint()}push({...s})}
+if(window.firebase){firebase.initializeApp(C);db=firebase.database();db.ref("studio").on("value",v=>{if(v.val()){live=v.val();paint()}},e=>say("Database: "+e.message))}
+if(OUT){document.body.className="out";document.body.innerHTML='<div class="stage" id="lv"></div><div class="stage" id="pv" hidden></div><div id="st" hidden></div><select id="match" hidden></select>'}
+else{tabs();
+ $("tabs").onclick=e=>{const s=e.target.dataset.s;if(s){draft.scene=s;tabs();paint()}};
+ $("match").onchange=e=>{draft.match=e.target.value;paint()};
+ $("extra").oninput=e=>{draft[e.target.dataset.k]=e.target.value;paint()};
+ $("go").onclick=()=>air({...draft,end:live.end||0});
+ $("hide").onclick=()=>air({scene:"none",end:0});
+ $("tgo").onclick=()=>air({...live,end:Date.now()+Math.max(1,+$("min").value||5)*60000});
+ $("tstop").onclick=()=>air({...live,end:0});
+ $("login").onclick=()=>window.firebase?firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>say("Masuk sebagai "+r.user.email),e=>say("Gagal masuk: "+e.message)):say("Firebase tidak termuat.");
+ $("copy").onclick=()=>{const u=location.href.split("?")[0]+"?out";navigator.clipboard.writeText(u).then(()=>say("Link OBS disalin. Tambahkan sebagai Browser Source 1920×1080."),()=>say(u))}}
+load();setInterval(load,15000);setInterval(paint,500);addEventListener("resize",paint);
+</script></body></html>
