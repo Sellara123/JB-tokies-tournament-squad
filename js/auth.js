@@ -302,7 +302,7 @@ document.addEventListener("click", e => {
 }, true);
 
 window.Auth = {
-  closed, ga: () => apps({ action: "ga" }),
+  closed, saveStats: async (id, v) => { try { await setDoc(doc(db, "stats", id), v); toast("Kill tersimpan.", "ok"); } catch (e) { toast(fsMsg(e), "err"); } }, ga: () => apps({ action: "ga" }),
   user: U, tok: () => !!(au && au.currentUser),
   init: cb => { if (!au) { UI.navUser(null); return cb(null); } onAuthStateChanged(au, () => { UI.navUser(U()); cb(U()); toDash(U()); }); },
   btn(el) {
