@@ -19,10 +19,10 @@
   let active = false;
   const open = () => {
     if (active || document.getElementById("mt")) return; active = true;
-    let i = 0, timer, full = "", target = null;
+    let i = 0, raf, timer, full = "", target = null;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const box = document.createElement("div"); box.id = "gd";
-    box.innerHTML = `<i></i><i></i><i></i><i></i><u></u><img alt=""><div class="gd-say" role="dialog" aria-live="polite"><b></b><p></p><small></small></div><button type="button" class="gd-skip">Lewati</button>`;
+    box.innerHTML = `<i></i><i></i><i></i><i></i><u></u><img alt=""><div class="gd-say" role="dialog" aria-live="polite"><b></b><p></p><button type="button" class="gd-skip">Lewati</button><small></small></div>`;
     document.body.append(box);
     const blur = box.querySelectorAll("i"), ring = box.querySelector("u"), img = box.querySelector("img"), say = box.querySelector(".gd-say"), p = say.querySelector("p");
     const set = (el, x, y, w, h) => Object.assign(el.style, { left: x + "px", top: y + "px", width: Math.max(0, w) + "px", height: Math.max(0, h) + "px" });
@@ -37,11 +37,11 @@
       const space = top - (h ? y + h : 60) - 8;
       img.hidden = space < 200; img.style.height = Math.min(space, 420) + "px"; img.style.bottom = H - top + "px";
     };
-    const close = () => { clearInterval(timer); box.remove(); document.body.style.paddingBottom = ""; removeEventListener("resize", place); removeEventListener("keydown", keys); active = false; try { sessionStorage.setItem(key, "1"); } catch { } };
+    const close = () => { clearInterval(timer); box.remove(); document.body.style.paddingBottom = ""; cancelAnimationFrame(raf); removeEventListener("keydown", keys); active = false; try { sessionStorage.setItem(key, "1"); } catch { } };
     const draw = () => {
       const [who, text, sel] = S[i];
       target = sel ? document.querySelector(sel) : null;
-      if (target) scrollTo(0, Math.max(0, target.getBoundingClientRect().top + scrollY - 70));
+      if (target) scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - 70), behavior: "instant" });
       box.classList.toggle("right", who === "hank");
       img.src = `img/${who}.webp`; img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
       say.querySelector("b").textContent = who[0].toUpperCase() + who.slice(1);
@@ -53,9 +53,16 @@
     const next = () => { if (p.textContent.length < full.length) { clearInterval(timer); p.textContent = full; } else if (++i < S.length) draw(); else close(); };
     const keys = e => { if (e.key === "Escape") close(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } };
     box.onclick = e => e.target.closest(".gd-skip") ? close() : next();
-    addEventListener("resize", place); addEventListener("keydown", keys);
+    addEventListener("keydown", keys);
     document.body.style.paddingBottom = "70vh";
     draw();
+    const follow = () => {
+      if (document.getElementById("mt")) return close();
+      const popup = [...document.body.children].some(e => e !== box && getComputedStyle(e).zIndex === "2147483647" && e.getClientRects().length);
+      box.style.visibility = popup ? "hidden" : "";
+      place(); raf = requestAnimationFrame(follow);
+    };
+    follow();
   };
   // dashboard: tunggu roster dan analitik selesai dimuat
   const ready = () => !dash || (document.querySelector("#ro") && document.querySelector("#perf .panel"));
